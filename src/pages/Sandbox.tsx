@@ -87,7 +87,7 @@ export default function Sandbox({ endpoint = '/api/sandbox/refund', recording }:
     {report && active && <>
       <section className="sandbox-result" aria-label="Run result">
         <div role="status">
-          <strong>{recorded ? 'Recorded result · Linked refund verified' : verified ? 'Linked refund verified' : 'Verification failed'}</strong>
+          <strong>{recorded && 'Recorded result · '}{verified ? 'Linked refund verified' : 'Verification failed'}</strong>
           <p>{verified ? 'Both grants were restored and one refund was recorded on the grant that paid.' : 'Open the checks below to see what failed.'}</p>
         </div>
         <div className="sandbox-meta">

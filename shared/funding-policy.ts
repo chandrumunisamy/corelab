@@ -1,3 +1,5 @@
+import type { Charge } from './types.ts';
+
 export interface Candidate {
   id: string;
   sameResearcher: boolean;
@@ -7,7 +9,7 @@ export interface Candidate {
 }
 
 export interface FundingEvidence {
-  charge: { originalGrant: string; amountCents: number; status: 'rejected' | 'pending' | 'confirmed' };
+  charge: { originalGrant: string; amountCents: number; status: Charge['status'] };
   reviewAt: string;
   candidates: Candidate[];
 }

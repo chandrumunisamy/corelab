@@ -1,13 +1,13 @@
 {
-  "runId": "76152c70-548c-43fe-a5e5-c7ea82228854",
-  "startedAt": "2026-11-28T11:36:54.833Z",
-  "elapsedMs": 328.44,
+  "runId": "05bb9665-a86f-4320-b0e2-73e9dc656b75",
+  "startedAt": "2026-11-28T11:40:07.462Z",
+  "elapsedMs": 295.38,
   "originalGrant": "NSF-DMR-2408812",
   "replacementGrant": "DOE-BES-2510440",
   "variants": [
     {
       "id": "legacy",
-      "bookingId": "bk-8f0b8159-0aa8-40b0-8230-75aab31b5b6f",
+      "bookingId": "bk-5b3ddd35-d369-48f0-9e3f-550bab826123",
       "amountCents": 34000,
       "balances": [
         {
@@ -59,7 +59,7 @@
           "method": "POST",
           "path": "/api/session/switch",
           "status": 200,
-          "elapsedMs": 46.03,
+          "elapsedMs": 45.89,
           "requestBody": {
             "userId": "u1"
           },
@@ -72,7 +72,7 @@
           "method": "POST",
           "path": "/api/session/switch",
           "status": 200,
-          "elapsedMs": 4.1,
+          "elapsedMs": 3.24,
           "requestBody": {
             "userId": "u3"
           },
@@ -85,7 +85,7 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 8.33,
+          "elapsedMs": 7.61,
           "evidence": {
             "grants": [
               {
@@ -104,14 +104,14 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 5.99
+          "elapsedMs": 5.9
         },
         {
           "step": "Check availability for original grant",
           "method": "GET",
           "path": "/api/instruments/i1/availability?day=2026-12-01&grantId=g1",
           "status": 200,
-          "elapsedMs": 4.84,
+          "elapsedMs": 4.23,
           "evidence": {
             "quoteCents": 34000,
             "selectedStart": "2026-12-01T13:00:00.000Z"
@@ -122,7 +122,7 @@
           "method": "POST",
           "path": "/api/bookings",
           "status": 200,
-          "elapsedMs": 5.75,
+          "elapsedMs": 5.65,
           "requestBody": {
             "instrumentId": "i1",
             "grantId": "g1",
@@ -130,7 +130,7 @@
             "hours": 4
           },
           "evidence": {
-            "bookingId": "bk-8f0b8159-0aa8-40b0-8230-75aab31b5b6f",
+            "bookingId": "bk-5b3ddd35-d369-48f0-9e3f-550bab826123",
             "grantId": "g1",
             "amountCents": 34000,
             "start": "2026-12-01T13:00:00.000Z"
@@ -141,7 +141,7 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 4.78,
+          "elapsedMs": 4.43,
           "evidence": {
             "grants": [
               {
@@ -160,39 +160,39 @@
           "method": "POST",
           "path": "/api/finance/batches",
           "status": 200,
-          "elapsedMs": 2.88,
+          "elapsedMs": 2.91,
           "requestBody": {
             "facilityId": "materials"
           },
           "evidence": {
-            "batchId": "a9c9103a-a29d-46f8-a859-0033137bb6fa"
+            "batchId": "1de62434-62b9-4f80-91d4-e69a6d9ef32c"
           }
         },
         {
           "step": "Download finance CSV",
           "method": "GET",
-          "path": "/api/finance/batches/a9c9103a-a29d-46f8-a859-0033137bb6fa/export",
+          "path": "/api/finance/batches/1de62434-62b9-4f80-91d4-e69a6d9ef32c/export",
           "status": 200,
-          "elapsedMs": 3.74,
+          "elapsedMs": 2.81,
           "evidence": {
-            "batchId": "a9c9103a-a29d-46f8-a859-0033137bb6fa",
-            "chargeId": "fe222ac0-b42f-40b8-baac-cfc13c9bcd73",
-            "reference": "bk-8f0b8159-0aa8-40b0-8230-75aab31b5b6f",
+            "batchId": "1de62434-62b9-4f80-91d4-e69a6d9ef32c",
+            "chargeId": "bf8dd670-e78f-4d92-af49-407c3c253b21",
+            "reference": "bk-5b3ddd35-d369-48f0-9e3f-550bab826123",
             "amountCents": 34000
           }
         },
         {
           "step": "Import a sample rejection",
           "method": "POST",
-          "path": "/api/finance/batches/a9c9103a-a29d-46f8-a859-0033137bb6fa/receipt",
+          "path": "/api/finance/batches/1de62434-62b9-4f80-91d4-e69a6d9ef32c/receipt",
           "status": 200,
-          "elapsedMs": 3.64,
+          "elapsedMs": 3.38,
           "requestBody": {
-            "csv": "batch_id,charge_id,result,reason\na9c9103a-a29d-46f8-a859-0033137bb6fa,fe222ac0-b42f-40b8-baac-cfc13c9bcd73,rejected,Sample finance rejection\n"
+            "csv": "batch_id,charge_id,result,reason\n1de62434-62b9-4f80-91d4-e69a6d9ef32c,bf8dd670-e78f-4d92-af49-407c3c253b21,rejected,Sample finance rejection\n"
           },
           "evidence": {
-            "batchId": "a9c9103a-a29d-46f8-a859-0033137bb6fa",
-            "chargeId": "fe222ac0-b42f-40b8-baac-cfc13c9bcd73",
+            "batchId": "1de62434-62b9-4f80-91d4-e69a6d9ef32c",
+            "chargeId": "bf8dd670-e78f-4d92-af49-407c3c253b21",
             "result": "rejected",
             "imported": 1,
             "unchanged": 0
@@ -203,9 +203,51 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 3.91,
+          "elapsedMs": 4.18,
           "evidence": {
-            "reviewAt": "2026-11-28T11:36:54.962Z",
+            "charge": {
+              "originalGrant": "g1",
+              "amountCents": 34000,
+              "status": "rejected"
+            },
+            "reviewAt": "2026-11-28T11:40:07.581Z",
+            "candidates": [
+              {
+                "id": "g1",
+                "balanceCents": 1808000,
+                "expiresAt": "2027-04-17T11:40:07.467Z",
+                "sameResearcher": true,
+                "usableAtFacility": true
+              },
+              {
+                "id": "g2",
+                "balanceCents": 960000,
+                "expiresAt": "2027-08-15T11:40:07.467Z",
+                "sameResearcher": true,
+                "usableAtFacility": true
+              },
+              {
+                "id": "g3",
+                "balanceCents": 240000,
+                "expiresAt": "2026-11-10T11:40:07.467Z",
+                "sameResearcher": true,
+                "usableAtFacility": true
+              },
+              {
+                "id": "g4",
+                "balanceCents": 1150000,
+                "expiresAt": "2027-06-06T11:40:07.467Z",
+                "sameResearcher": false,
+                "usableAtFacility": true
+              },
+              {
+                "id": "g5",
+                "balanceCents": 1420000,
+                "expiresAt": "2027-06-26T11:40:07.467Z",
+                "sameResearcher": false,
+                "usableAtFacility": true
+              }
+            ],
             "proposal": {
               "action": "move",
               "grantId": "g2"
@@ -215,14 +257,14 @@
         {
           "step": "Move charge to replacement grant",
           "method": "POST",
-          "path": "/api/charges/fe222ac0-b42f-40b8-baac-cfc13c9bcd73/recharge",
+          "path": "/api/charges/bf8dd670-e78f-4d92-af49-407c3c253b21/recharge",
           "status": 200,
-          "elapsedMs": 2.33,
+          "elapsedMs": 2.63,
           "requestBody": {
             "grantId": "g2"
           },
           "evidence": {
-            "chargeId": "eb664f16-7bf0-4188-92c8-3826fc583211",
+            "chargeId": "9458b45d-c2e8-4bcc-91bb-653f85cb6ad5",
             "grantId": "g2",
             "amountCents": 34000
           }
@@ -232,7 +274,7 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 5.41,
+          "elapsedMs": 5.31,
           "evidence": {
             "grants": [
               {
@@ -249,12 +291,12 @@
         {
           "step": "Cancel the booking",
           "method": "POST",
-          "path": "/api/bookings/bk-8f0b8159-0aa8-40b0-8230-75aab31b5b6f/cancel",
+          "path": "/api/bookings/bk-5b3ddd35-d369-48f0-9e3f-550bab826123/cancel",
           "status": 200,
-          "elapsedMs": 1.65,
+          "elapsedMs": 1.52,
           "requestBody": {},
           "evidence": {
-            "bookingId": "bk-8f0b8159-0aa8-40b0-8230-75aab31b5b6f",
+            "bookingId": "bk-5b3ddd35-d369-48f0-9e3f-550bab826123",
             "status": "cancelled"
           }
         },
@@ -263,7 +305,7 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 4.27,
+          "elapsedMs": 3.76,
           "evidence": {
             "grants": [
               {
@@ -282,33 +324,33 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 3.39,
+          "elapsedMs": 3.32,
           "evidence": {
             "postings": [
               {
-                "id": "fe222ac0-b42f-40b8-baac-cfc13c9bcd73",
+                "id": "bf8dd670-e78f-4d92-af49-407c3c253b21",
                 "grantId": "g1",
                 "chargeCents": 34000,
                 "postingKind": "debit",
                 "ledgerDeltaCents": -34000
               },
               {
-                "id": "41fc8298-97e2-40c9-867d-2b8db5dcaa08",
+                "id": "57afb8b4-2faf-4667-b2e3-9fcc5a595a1d",
                 "grantId": "g1",
                 "chargeCents": -34000,
                 "postingKind": "transfer_credit",
-                "reversesChargeId": "fe222ac0-b42f-40b8-baac-cfc13c9bcd73",
+                "reversesChargeId": "bf8dd670-e78f-4d92-af49-407c3c253b21",
                 "ledgerDeltaCents": 34000
               },
               {
-                "id": "eb664f16-7bf0-4188-92c8-3826fc583211",
+                "id": "9458b45d-c2e8-4bcc-91bb-653f85cb6ad5",
                 "grantId": "g2",
                 "chargeCents": 34000,
                 "postingKind": "transfer_debit",
                 "ledgerDeltaCents": -34000
               },
               {
-                "id": "0b9b5290-dc7e-4a56-9f0d-48f805104c72",
+                "id": "47e05771-0366-463b-b2e4-7c1368b769bc",
                 "grantId": "g1",
                 "chargeCents": -34000
               }
@@ -320,7 +362,7 @@
           "method": "GET",
           "path": "/api/grants/accounting",
           "status": 200,
-          "elapsedMs": 1.39,
+          "elapsedMs": 1.05,
           "evidence": {
             "totals": [
               {
@@ -342,7 +384,7 @@
     },
     {
       "id": "balance-only",
-      "bookingId": "bk-f60f569b-00c9-4ada-a32b-4f1e20fe8383",
+      "bookingId": "bk-d397d34b-f897-4327-a32a-00f7b6f58c3e",
       "amountCents": 34000,
       "balances": [
         {
@@ -394,7 +436,7 @@
           "method": "POST",
           "path": "/api/session/switch",
           "status": 200,
-          "elapsedMs": 5.08,
+          "elapsedMs": 4.61,
           "requestBody": {
             "userId": "u1"
           },
@@ -407,7 +449,7 @@
           "method": "POST",
           "path": "/api/session/switch",
           "status": 200,
-          "elapsedMs": 2.41,
+          "elapsedMs": 1.85,
           "requestBody": {
             "userId": "u3"
           },
@@ -420,7 +462,7 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 7.99,
+          "elapsedMs": 3.09,
           "evidence": {
             "grants": [
               {
@@ -439,14 +481,14 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 3.53
+          "elapsedMs": 2.73
         },
         {
           "step": "Check availability for original grant",
           "method": "GET",
           "path": "/api/instruments/i1/availability?day=2026-12-01&grantId=g1",
           "status": 200,
-          "elapsedMs": 2.28,
+          "elapsedMs": 1.68,
           "evidence": {
             "quoteCents": 34000,
             "selectedStart": "2026-12-01T13:00:00.000Z"
@@ -457,7 +499,7 @@
           "method": "POST",
           "path": "/api/bookings",
           "status": 200,
-          "elapsedMs": 2.79,
+          "elapsedMs": 2.28,
           "requestBody": {
             "instrumentId": "i1",
             "grantId": "g1",
@@ -465,7 +507,7 @@
             "hours": 4
           },
           "evidence": {
-            "bookingId": "bk-f60f569b-00c9-4ada-a32b-4f1e20fe8383",
+            "bookingId": "bk-d397d34b-f897-4327-a32a-00f7b6f58c3e",
             "grantId": "g1",
             "amountCents": 34000,
             "start": "2026-12-01T13:00:00.000Z"
@@ -476,7 +518,7 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 3.27,
+          "elapsedMs": 3.18,
           "evidence": {
             "grants": [
               {
@@ -495,39 +537,39 @@
           "method": "POST",
           "path": "/api/finance/batches",
           "status": 200,
-          "elapsedMs": 1.85,
+          "elapsedMs": 1.8,
           "requestBody": {
             "facilityId": "materials"
           },
           "evidence": {
-            "batchId": "a234f442-51ca-4014-a87b-d1c36d7ce046"
+            "batchId": "01b6215f-2fbd-41c8-9cf3-765fdfa8ccee"
           }
         },
         {
           "step": "Download finance CSV",
           "method": "GET",
-          "path": "/api/finance/batches/a234f442-51ca-4014-a87b-d1c36d7ce046/export",
+          "path": "/api/finance/batches/01b6215f-2fbd-41c8-9cf3-765fdfa8ccee/export",
           "status": 200,
-          "elapsedMs": 1.15,
+          "elapsedMs": 1.13,
           "evidence": {
-            "batchId": "a234f442-51ca-4014-a87b-d1c36d7ce046",
-            "chargeId": "03540fe6-7a4d-4e95-a0cc-ddfb31d9db8f",
-            "reference": "bk-f60f569b-00c9-4ada-a32b-4f1e20fe8383",
+            "batchId": "01b6215f-2fbd-41c8-9cf3-765fdfa8ccee",
+            "chargeId": "a009660e-ebab-4f18-b839-dd01bb5c33a7",
+            "reference": "bk-d397d34b-f897-4327-a32a-00f7b6f58c3e",
             "amountCents": 34000
           }
         },
         {
           "step": "Import a sample rejection",
           "method": "POST",
-          "path": "/api/finance/batches/a234f442-51ca-4014-a87b-d1c36d7ce046/receipt",
+          "path": "/api/finance/batches/01b6215f-2fbd-41c8-9cf3-765fdfa8ccee/receipt",
           "status": 200,
-          "elapsedMs": 1.96,
+          "elapsedMs": 1.75,
           "requestBody": {
-            "csv": "batch_id,charge_id,result,reason\na234f442-51ca-4014-a87b-d1c36d7ce046,03540fe6-7a4d-4e95-a0cc-ddfb31d9db8f,rejected,Sample finance rejection\n"
+            "csv": "batch_id,charge_id,result,reason\n01b6215f-2fbd-41c8-9cf3-765fdfa8ccee,a009660e-ebab-4f18-b839-dd01bb5c33a7,rejected,Sample finance rejection\n"
           },
           "evidence": {
-            "batchId": "a234f442-51ca-4014-a87b-d1c36d7ce046",
-            "chargeId": "03540fe6-7a4d-4e95-a0cc-ddfb31d9db8f",
+            "batchId": "01b6215f-2fbd-41c8-9cf3-765fdfa8ccee",
+            "chargeId": "a009660e-ebab-4f18-b839-dd01bb5c33a7",
             "result": "rejected",
             "imported": 1,
             "unchanged": 0
@@ -538,9 +580,51 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 3.8,
+          "elapsedMs": 3.95,
           "evidence": {
-            "reviewAt": "2026-11-28T11:36:55.027Z",
+            "charge": {
+              "originalGrant": "g1",
+              "amountCents": 34000,
+              "status": "rejected"
+            },
+            "reviewAt": "2026-11-28T11:40:07.637Z",
+            "candidates": [
+              {
+                "id": "g1",
+                "balanceCents": 1808000,
+                "expiresAt": "2027-04-17T11:40:07.607Z",
+                "sameResearcher": true,
+                "usableAtFacility": true
+              },
+              {
+                "id": "g2",
+                "balanceCents": 960000,
+                "expiresAt": "2027-08-15T11:40:07.607Z",
+                "sameResearcher": true,
+                "usableAtFacility": true
+              },
+              {
+                "id": "g3",
+                "balanceCents": 240000,
+                "expiresAt": "2026-11-10T11:40:07.607Z",
+                "sameResearcher": true,
+                "usableAtFacility": true
+              },
+              {
+                "id": "g4",
+                "balanceCents": 1150000,
+                "expiresAt": "2027-06-06T11:40:07.607Z",
+                "sameResearcher": false,
+                "usableAtFacility": true
+              },
+              {
+                "id": "g5",
+                "balanceCents": 1420000,
+                "expiresAt": "2027-06-26T11:40:07.607Z",
+                "sameResearcher": false,
+                "usableAtFacility": true
+              }
+            ],
             "proposal": {
               "action": "move",
               "grantId": "g2"
@@ -550,14 +634,14 @@
         {
           "step": "Move charge to replacement grant",
           "method": "POST",
-          "path": "/api/charges/03540fe6-7a4d-4e95-a0cc-ddfb31d9db8f/recharge",
+          "path": "/api/charges/a009660e-ebab-4f18-b839-dd01bb5c33a7/recharge",
           "status": 200,
-          "elapsedMs": 1.86,
+          "elapsedMs": 1.65,
           "requestBody": {
             "grantId": "g2"
           },
           "evidence": {
-            "chargeId": "adfee6f8-3b94-4ede-acc7-f3735a0ec0a2",
+            "chargeId": "bb4736bf-1fa4-4006-bff3-3455e600a38f",
             "grantId": "g2",
             "amountCents": 34000
           }
@@ -567,7 +651,7 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 3.73,
+          "elapsedMs": 5.44,
           "evidence": {
             "grants": [
               {
@@ -584,12 +668,12 @@
         {
           "step": "Cancel the booking",
           "method": "POST",
-          "path": "/api/bookings/bk-f60f569b-00c9-4ada-a32b-4f1e20fe8383/cancel",
+          "path": "/api/bookings/bk-d397d34b-f897-4327-a32a-00f7b6f58c3e/cancel",
           "status": 200,
-          "elapsedMs": 1.22,
+          "elapsedMs": 1.34,
           "requestBody": {},
           "evidence": {
-            "bookingId": "bk-f60f569b-00c9-4ada-a32b-4f1e20fe8383",
+            "bookingId": "bk-d397d34b-f897-4327-a32a-00f7b6f58c3e",
             "status": "cancelled"
           }
         },
@@ -598,7 +682,7 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 3.8,
+          "elapsedMs": 3.23,
           "evidence": {
             "grants": [
               {
@@ -617,26 +701,26 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 3.86,
+          "elapsedMs": 2.82,
           "evidence": {
             "postings": [
               {
-                "id": "03540fe6-7a4d-4e95-a0cc-ddfb31d9db8f",
+                "id": "a009660e-ebab-4f18-b839-dd01bb5c33a7",
                 "grantId": "g1",
                 "chargeCents": 34000,
                 "postingKind": "debit",
                 "ledgerDeltaCents": -34000
               },
               {
-                "id": "b2823a9c-87e3-4a1d-8d60-749e8da3b03d",
+                "id": "ad5ad652-ae1d-489b-8cde-a315b160a4c5",
                 "grantId": "g1",
                 "chargeCents": -34000,
                 "postingKind": "transfer_credit",
-                "reversesChargeId": "03540fe6-7a4d-4e95-a0cc-ddfb31d9db8f",
+                "reversesChargeId": "a009660e-ebab-4f18-b839-dd01bb5c33a7",
                 "ledgerDeltaCents": 34000
               },
               {
-                "id": "adfee6f8-3b94-4ede-acc7-f3735a0ec0a2",
+                "id": "bb4736bf-1fa4-4006-bff3-3455e600a38f",
                 "grantId": "g2",
                 "chargeCents": 34000,
                 "postingKind": "transfer_debit",
@@ -650,7 +734,7 @@
           "method": "GET",
           "path": "/api/grants/accounting",
           "status": 200,
-          "elapsedMs": 1.41,
+          "elapsedMs": 0.76,
           "evidence": {
             "totals": [
               {
@@ -672,7 +756,7 @@
     },
     {
       "id": "linked-ledger",
-      "bookingId": "bk-2f512c35-ed32-49b0-b4ed-ace433ba6daf",
+      "bookingId": "bk-47d896df-54eb-420c-b1fd-f35335445e1c",
       "amountCents": 34000,
       "balances": [
         {
@@ -724,7 +808,7 @@
           "method": "POST",
           "path": "/api/session/switch",
           "status": 200,
-          "elapsedMs": 3.39,
+          "elapsedMs": 2.93,
           "requestBody": {
             "userId": "u1"
           },
@@ -737,7 +821,7 @@
           "method": "POST",
           "path": "/api/session/switch",
           "status": 200,
-          "elapsedMs": 1.74,
+          "elapsedMs": 1.72,
           "requestBody": {
             "userId": "u3"
           },
@@ -750,7 +834,7 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 6.64,
+          "elapsedMs": 2.97,
           "evidence": {
             "grants": [
               {
@@ -769,14 +853,14 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 4.28
+          "elapsedMs": 2.84
         },
         {
           "step": "Check availability for original grant",
           "method": "GET",
           "path": "/api/instruments/i1/availability?day=2026-12-01&grantId=g1",
           "status": 200,
-          "elapsedMs": 1.67,
+          "elapsedMs": 2.08,
           "evidence": {
             "quoteCents": 34000,
             "selectedStart": "2026-12-01T13:00:00.000Z"
@@ -787,7 +871,7 @@
           "method": "POST",
           "path": "/api/bookings",
           "status": 200,
-          "elapsedMs": 3.29,
+          "elapsedMs": 2.51,
           "requestBody": {
             "instrumentId": "i1",
             "grantId": "g1",
@@ -795,7 +879,7 @@
             "hours": 4
           },
           "evidence": {
-            "bookingId": "bk-2f512c35-ed32-49b0-b4ed-ace433ba6daf",
+            "bookingId": "bk-47d896df-54eb-420c-b1fd-f35335445e1c",
             "grantId": "g1",
             "amountCents": 34000,
             "start": "2026-12-01T13:00:00.000Z"
@@ -806,7 +890,7 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 3.11,
+          "elapsedMs": 2.65,
           "evidence": {
             "grants": [
               {
@@ -825,39 +909,39 @@
           "method": "POST",
           "path": "/api/finance/batches",
           "status": 200,
-          "elapsedMs": 2.82,
+          "elapsedMs": 1.77,
           "requestBody": {
             "facilityId": "materials"
           },
           "evidence": {
-            "batchId": "2b938519-dd3b-4109-b390-02bcd82e4729"
+            "batchId": "9102d665-9eeb-4d57-8e97-31a81fc5090b"
           }
         },
         {
           "step": "Download finance CSV",
           "method": "GET",
-          "path": "/api/finance/batches/2b938519-dd3b-4109-b390-02bcd82e4729/export",
+          "path": "/api/finance/batches/9102d665-9eeb-4d57-8e97-31a81fc5090b/export",
           "status": 200,
-          "elapsedMs": 1.34,
+          "elapsedMs": 1.16,
           "evidence": {
-            "batchId": "2b938519-dd3b-4109-b390-02bcd82e4729",
-            "chargeId": "c72fee8b-1d13-4291-a86d-ef9bcface2b8",
-            "reference": "bk-2f512c35-ed32-49b0-b4ed-ace433ba6daf",
+            "batchId": "9102d665-9eeb-4d57-8e97-31a81fc5090b",
+            "chargeId": "0ac1f7ee-ad94-4263-bda0-7eff8dec9163",
+            "reference": "bk-47d896df-54eb-420c-b1fd-f35335445e1c",
             "amountCents": 34000
           }
         },
         {
           "step": "Import a sample rejection",
           "method": "POST",
-          "path": "/api/finance/batches/2b938519-dd3b-4109-b390-02bcd82e4729/receipt",
+          "path": "/api/finance/batches/9102d665-9eeb-4d57-8e97-31a81fc5090b/receipt",
           "status": 200,
-          "elapsedMs": 2.28,
+          "elapsedMs": 2.24,
           "requestBody": {
-            "csv": "batch_id,charge_id,result,reason\n2b938519-dd3b-4109-b390-02bcd82e4729,c72fee8b-1d13-4291-a86d-ef9bcface2b8,rejected,Sample finance rejection\n"
+            "csv": "batch_id,charge_id,result,reason\n9102d665-9eeb-4d57-8e97-31a81fc5090b,0ac1f7ee-ad94-4263-bda0-7eff8dec9163,rejected,Sample finance rejection\n"
           },
           "evidence": {
-            "batchId": "2b938519-dd3b-4109-b390-02bcd82e4729",
-            "chargeId": "c72fee8b-1d13-4291-a86d-ef9bcface2b8",
+            "batchId": "9102d665-9eeb-4d57-8e97-31a81fc5090b",
+            "chargeId": "0ac1f7ee-ad94-4263-bda0-7eff8dec9163",
             "result": "rejected",
             "imported": 1,
             "unchanged": 0
@@ -868,9 +952,51 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 3.89,
+          "elapsedMs": 3.49,
           "evidence": {
-            "reviewAt": "2026-11-28T11:36:55.087Z",
+            "charge": {
+              "originalGrant": "g1",
+              "amountCents": 34000,
+              "status": "rejected"
+            },
+            "reviewAt": "2026-11-28T11:40:07.686Z",
+            "candidates": [
+              {
+                "id": "g1",
+                "balanceCents": 1808000,
+                "expiresAt": "2027-04-17T11:40:07.659Z",
+                "sameResearcher": true,
+                "usableAtFacility": true
+              },
+              {
+                "id": "g2",
+                "balanceCents": 960000,
+                "expiresAt": "2027-08-15T11:40:07.659Z",
+                "sameResearcher": true,
+                "usableAtFacility": true
+              },
+              {
+                "id": "g3",
+                "balanceCents": 240000,
+                "expiresAt": "2026-11-10T11:40:07.659Z",
+                "sameResearcher": true,
+                "usableAtFacility": true
+              },
+              {
+                "id": "g4",
+                "balanceCents": 1150000,
+                "expiresAt": "2027-06-06T11:40:07.659Z",
+                "sameResearcher": false,
+                "usableAtFacility": true
+              },
+              {
+                "id": "g5",
+                "balanceCents": 1420000,
+                "expiresAt": "2027-06-26T11:40:07.659Z",
+                "sameResearcher": false,
+                "usableAtFacility": true
+              }
+            ],
             "proposal": {
               "action": "move",
               "grantId": "g2"
@@ -880,14 +1006,14 @@
         {
           "step": "Move charge to replacement grant",
           "method": "POST",
-          "path": "/api/charges/c72fee8b-1d13-4291-a86d-ef9bcface2b8/recharge",
+          "path": "/api/charges/0ac1f7ee-ad94-4263-bda0-7eff8dec9163/recharge",
           "status": 200,
-          "elapsedMs": 1.98,
+          "elapsedMs": 1.8,
           "requestBody": {
             "grantId": "g2"
           },
           "evidence": {
-            "chargeId": "58dddd8e-9c2c-4aa3-8d2d-17f533be6002",
+            "chargeId": "eaeda37d-308e-4cd3-ab90-e53d14e718ca",
             "grantId": "g2",
             "amountCents": 34000
           }
@@ -897,7 +1023,7 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 3.29,
+          "elapsedMs": 5.01,
           "evidence": {
             "grants": [
               {
@@ -914,12 +1040,12 @@
         {
           "step": "Cancel the booking",
           "method": "POST",
-          "path": "/api/bookings/bk-2f512c35-ed32-49b0-b4ed-ace433ba6daf/cancel",
+          "path": "/api/bookings/bk-47d896df-54eb-420c-b1fd-f35335445e1c/cancel",
           "status": 200,
-          "elapsedMs": 1.72,
+          "elapsedMs": 1.4,
           "requestBody": {},
           "evidence": {
-            "bookingId": "bk-2f512c35-ed32-49b0-b4ed-ace433ba6daf",
+            "bookingId": "bk-47d896df-54eb-420c-b1fd-f35335445e1c",
             "status": "cancelled"
           }
         },
@@ -928,7 +1054,7 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 3.95,
+          "elapsedMs": 3.16,
           "evidence": {
             "grants": [
               {
@@ -947,37 +1073,37 @@
           "method": "GET",
           "path": "/api/bootstrap",
           "status": 200,
-          "elapsedMs": 3.52,
+          "elapsedMs": 2.69,
           "evidence": {
             "postings": [
               {
-                "id": "c72fee8b-1d13-4291-a86d-ef9bcface2b8",
+                "id": "0ac1f7ee-ad94-4263-bda0-7eff8dec9163",
                 "grantId": "g1",
                 "chargeCents": 34000,
                 "postingKind": "debit",
                 "ledgerDeltaCents": -34000
               },
               {
-                "id": "7bb6c659-15ab-4021-a789-09c74f2d97a8",
+                "id": "5e84fd7d-3c3a-4fcb-84fc-1ceb3e8943a7",
                 "grantId": "g1",
                 "chargeCents": -34000,
                 "postingKind": "transfer_credit",
-                "reversesChargeId": "c72fee8b-1d13-4291-a86d-ef9bcface2b8",
+                "reversesChargeId": "0ac1f7ee-ad94-4263-bda0-7eff8dec9163",
                 "ledgerDeltaCents": 34000
               },
               {
-                "id": "58dddd8e-9c2c-4aa3-8d2d-17f533be6002",
+                "id": "eaeda37d-308e-4cd3-ab90-e53d14e718ca",
                 "grantId": "g2",
                 "chargeCents": 34000,
                 "postingKind": "transfer_debit",
                 "ledgerDeltaCents": -34000
               },
               {
-                "id": "a9c8bc4c-2d96-420e-af0b-e79f03ffef24",
+                "id": "1aa8d2a1-9566-462e-86ff-1f17fb5b2b66",
                 "grantId": "g2",
                 "chargeCents": -34000,
                 "postingKind": "cancellation",
-                "reversesChargeId": "58dddd8e-9c2c-4aa3-8d2d-17f533be6002",
+                "reversesChargeId": "eaeda37d-308e-4cd3-ab90-e53d14e718ca",
                 "ledgerDeltaCents": 34000
               }
             ]
@@ -988,7 +1114,7 @@
           "method": "GET",
           "path": "/api/grants/accounting",
           "status": 200,
-          "elapsedMs": 1.18,
+          "elapsedMs": 0.85,
           "evidence": {
             "totals": [
               {
@@ -1033,7 +1159,7 @@
         "method": "POST",
         "path": "/api/session/switch",
         "status": 200,
-        "elapsedMs": 3.11,
+        "elapsedMs": 3,
         "requestBody": {
           "userId": "u1"
         },
@@ -1046,7 +1172,7 @@
         "method": "POST",
         "path": "/api/session/switch",
         "status": 200,
-        "elapsedMs": 3.13,
+        "elapsedMs": 1.7,
         "requestBody": {
           "userId": "u3"
         },
@@ -1059,7 +1185,7 @@
         "method": "GET",
         "path": "/api/bootstrap",
         "status": 200,
-        "elapsedMs": 3.34,
+        "elapsedMs": 7.12,
         "evidence": {
           "grants": [
             {
@@ -1078,14 +1204,14 @@
         "method": "GET",
         "path": "/api/bootstrap",
         "status": 200,
-        "elapsedMs": 2.82
+        "elapsedMs": 4.07
       },
       {
         "step": "Check availability for original grant",
         "method": "GET",
         "path": "/api/instruments/i1/availability?day=2026-12-01&grantId=g1",
         "status": 200,
-        "elapsedMs": 1.85,
+        "elapsedMs": 1.6,
         "evidence": {
           "quoteCents": 34000,
           "selectedStart": "2026-12-01T13:00:00.000Z"
@@ -1096,7 +1222,7 @@
         "method": "POST",
         "path": "/api/bookings",
         "status": 200,
-        "elapsedMs": 2.27,
+        "elapsedMs": 2.17,
         "requestBody": {
           "instrumentId": "i1",
           "grantId": "g1",
@@ -1104,7 +1230,7 @@
           "hours": 4
         },
         "evidence": {
-          "bookingId": "bk-ad225f59-d7ae-4b1f-8aac-69309cbebad2",
+          "bookingId": "bk-22b8f48e-7501-4c28-bcba-6df54624f783",
           "grantId": "g1",
           "amountCents": 34000,
           "start": "2026-12-01T13:00:00.000Z"
@@ -1115,39 +1241,39 @@
         "method": "POST",
         "path": "/api/finance/batches",
         "status": 200,
-        "elapsedMs": 1.56,
+        "elapsedMs": 1.44,
         "requestBody": {
           "facilityId": "materials"
         },
         "evidence": {
-          "batchId": "7682b6ea-3407-405f-b9c3-aa9e4b16d4f6"
+          "batchId": "18d69e54-4b4a-40c7-97c5-3904b88ef821"
         }
       },
       {
         "step": "Download finance CSV",
         "method": "GET",
-        "path": "/api/finance/batches/7682b6ea-3407-405f-b9c3-aa9e4b16d4f6/export",
+        "path": "/api/finance/batches/18d69e54-4b4a-40c7-97c5-3904b88ef821/export",
         "status": 200,
-        "elapsedMs": 1.01,
+        "elapsedMs": 0.99,
         "evidence": {
-          "batchId": "7682b6ea-3407-405f-b9c3-aa9e4b16d4f6",
-          "chargeId": "66e57022-4aa9-4a09-9bd5-a09f200851e2",
-          "reference": "bk-ad225f59-d7ae-4b1f-8aac-69309cbebad2",
+          "batchId": "18d69e54-4b4a-40c7-97c5-3904b88ef821",
+          "chargeId": "c848f887-e342-4fc7-b049-231c7ac63425",
+          "reference": "bk-22b8f48e-7501-4c28-bcba-6df54624f783",
           "amountCents": 34000
         }
       },
       {
         "step": "Import a sample rejection",
         "method": "POST",
-        "path": "/api/finance/batches/7682b6ea-3407-405f-b9c3-aa9e4b16d4f6/receipt",
+        "path": "/api/finance/batches/18d69e54-4b4a-40c7-97c5-3904b88ef821/receipt",
         "status": 200,
-        "elapsedMs": 2.42,
+        "elapsedMs": 1.97,
         "requestBody": {
-          "csv": "batch_id,charge_id,result,reason\n7682b6ea-3407-405f-b9c3-aa9e4b16d4f6,66e57022-4aa9-4a09-9bd5-a09f200851e2,rejected,Sample finance rejection\n"
+          "csv": "batch_id,charge_id,result,reason\n18d69e54-4b4a-40c7-97c5-3904b88ef821,c848f887-e342-4fc7-b049-231c7ac63425,rejected,Sample finance rejection\n"
         },
         "evidence": {
-          "batchId": "7682b6ea-3407-405f-b9c3-aa9e4b16d4f6",
-          "chargeId": "66e57022-4aa9-4a09-9bd5-a09f200851e2",
+          "batchId": "18d69e54-4b4a-40c7-97c5-3904b88ef821",
+          "chargeId": "c848f887-e342-4fc7-b049-231c7ac63425",
           "result": "rejected",
           "imported": 1,
           "unchanged": 0
@@ -1158,7 +1284,7 @@
         "method": "GET",
         "path": "/api/bootstrap",
         "status": 200,
-        "elapsedMs": 3.05,
+        "elapsedMs": 3.45,
         "evidence": {
           "grants": [
             {
@@ -1175,9 +1301,9 @@
       {
         "step": "Try to move the charge to the same grant",
         "method": "POST",
-        "path": "/api/charges/66e57022-4aa9-4a09-9bd5-a09f200851e2/recharge",
+        "path": "/api/charges/c848f887-e342-4fc7-b049-231c7ac63425/recharge",
         "status": 422,
-        "elapsedMs": 2.02,
+        "elapsedMs": 1.45,
         "requestBody": {
           "grantId": "g1"
         },
@@ -1191,7 +1317,7 @@
         "method": "GET",
         "path": "/api/bootstrap",
         "status": 200,
-        "elapsedMs": 3.37,
+        "elapsedMs": 2.9,
         "evidence": {
           "grants": [
             {
@@ -1208,9 +1334,9 @@
       {
         "step": "Cancel booking with no grant switch",
         "method": "POST",
-        "path": "/api/bookings/bk-ad225f59-d7ae-4b1f-8aac-69309cbebad2/cancel",
+        "path": "/api/bookings/bk-22b8f48e-7501-4c28-bcba-6df54624f783/cancel",
         "status": 200,
-        "elapsedMs": 2.55,
+        "elapsedMs": 1.31,
         "requestBody": {}
       },
       {
@@ -1218,7 +1344,7 @@
         "method": "GET",
         "path": "/api/bootstrap",
         "status": 200,
-        "elapsedMs": 3.24,
+        "elapsedMs": 2.85,
         "evidence": {
           "grants": [
             {
@@ -1235,9 +1361,9 @@
       {
         "step": "Retry the same cancellation",
         "method": "POST",
-        "path": "/api/bookings/bk-ad225f59-d7ae-4b1f-8aac-69309cbebad2/cancel",
+        "path": "/api/bookings/bk-22b8f48e-7501-4c28-bcba-6df54624f783/cancel",
         "status": 200,
-        "elapsedMs": 1.01,
+        "elapsedMs": 1,
         "requestBody": {}
       },
       {
@@ -1245,7 +1371,7 @@
         "method": "GET",
         "path": "/api/bootstrap",
         "status": 200,
-        "elapsedMs": 3.1,
+        "elapsedMs": 2.4,
         "evidence": {
           "grants": [
             {
@@ -1264,22 +1390,22 @@
         "method": "GET",
         "path": "/api/bootstrap",
         "status": 200,
-        "elapsedMs": 4.37,
+        "elapsedMs": 4.4,
         "evidence": {
           "postings": [
             {
-              "id": "66e57022-4aa9-4a09-9bd5-a09f200851e2",
+              "id": "c848f887-e342-4fc7-b049-231c7ac63425",
               "grantId": "g1",
               "chargeCents": 34000,
               "postingKind": "debit",
               "ledgerDeltaCents": -34000
             },
             {
-              "id": "6b032c13-947a-49a2-be05-03f717103eee",
+              "id": "73f70d50-7b8e-4f37-a80c-d61a898300d6",
               "grantId": "g1",
               "chargeCents": -34000,
               "postingKind": "cancellation",
-              "reversesChargeId": "66e57022-4aa9-4a09-9bd5-a09f200851e2",
+              "reversesChargeId": "c848f887-e342-4fc7-b049-231c7ac63425",
               "ledgerDeltaCents": 34000
             }
           ]

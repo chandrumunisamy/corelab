@@ -159,22 +159,25 @@ async function variant(id: SandboxVariant['id'], expectedDay?: string): Promise<
     const chargeId = await rejectCharge(api, finance, booking);
     const amount = cents(booking.amount);
     const reviewAt = iso();
-    const recommendation = (state: Bootstrap) => {
+    const fundingEvidence = (state: Bootstrap) => {
       const charge = state.charges.find((item) => item.id === chargeId);
-      if (!charge || charge.status !== 'rejected') return null;
-      return proposeByRules({
+      if (!charge) throw new Error('The booking charge was missing from the finance response.');
+      return {
         charge: { originalGrant: charge.grantId, amountCents: cents(charge.amount), status: charge.status },
         reviewAt,
         candidates: state.grants.map((grant) => ({
           id: grant.id, balanceCents: cents(grant.balance), expiresAt: grant.expires,
           sameResearcher: grant.userId === charge.userId, usableAtFacility: !!grant.facilityIds?.includes('materials'),
         })),
-      });
+      };
     };
     const { data: funding } = await api.send<Bootstrap>('Read finance evidence for the grant rule', '/api/bootstrap', {
-      cookie: finance, pick: (state) => ({ reviewAt, proposal: recommendation(state) }),
+      cookie: finance, pick: (state) => {
+        const evidence = fundingEvidence(state);
+        return { ...evidence, proposal: proposeByRules(evidence) };
+      },
     });
-    const proposal = recommendation(funding);
+    const proposal = proposeByRules(fundingEvidence(funding));
     if (proposal?.action !== 'move') throw new Error('The grant rule did not find a unique eligible replacement.');
     const moved = await api.send<Charge>('Move charge to replacement grant', '/api/charges/' + chargeId + '/recharge', {
       cookie: finance, input: { grantId: proposal.grantId },
