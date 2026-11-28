@@ -1,0 +1,79 @@
+.finance-workspace :is(.state, .page-header) {
+  margin-bottom: 1.25rem;
+}
+
+.finance-layout {
+  align-items: start;
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+
+.finance-layout > .panel + .panel {
+  margin-top: 0;
+}
+
+.finance-layout h2,
+.finance-history h2 {
+  font-size: 1.125rem;
+  margin-block: 0 .8rem;
+}
+
+.finance-layout .row > h2 {
+  margin-block: 0;
+}
+
+.finance-layout .panel > .row:first-child,
+.finance-downloads {
+  margin-bottom: 1rem;
+}
+
+.finance-downloads a {
+  text-decoration: none;
+}
+
+.finance-receipt,
+.finance-rejected + .finance-rejected {
+  border-top: 1px solid var(--line);
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+
+.finance-receipt input {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.finance-ref {
+  overflow-wrap: anywhere;
+}
+
+.finance-history {
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 800px) {
+  .finance-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.grant-breakdown {
+  display: grid;
+  font-size: .875rem;
+  gap: .35rem .8rem;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  margin: .75rem 0 0;
+}
+
+.grant-breakdown dd {
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+  text-align: right;
+}
+
+.grant-breakdown-total {
+  border-top: 1px solid var(--line);
+  font-weight: 700;
+  padding-top: .55rem;
+}

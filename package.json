@@ -1,0 +1,51 @@
+{
+  "name": "corelab",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Booking and grant recharge accounting for shared research instruments.",
+  "scripts": {
+    "dev": "concurrently -k -n server,web \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "tsx watch server/src/index.ts --demo",
+    "dev:web": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test server/test/*.test.ts",
+    "reseed": "tsx server/src/reseed.ts",
+    "start": "node server/src/index.ts --serve",
+    "test:e2e": "playwright test",
+    "test:contention": "node --import tsx --test server/test/contention.test.ts",
+    "backup": "node server/src/backup.ts",
+    "build:pages": "vite build --config vite.pages.config.ts",
+    "start:sandbox": "node server/src/start-sandbox.ts",
+    "record:sandbox": "node evaluation/record-sandbox.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource-variable/space-grotesk": "^5.3.0",
+    "@js-temporal/polyfill": "^0.5.1",
+    "@radix-ui/react-select": "^2.4.1",
+    "csv-parse": "^7.0.3",
+    "express": "^5.3.0",
+    "lucide-react": "^1.82.0",
+    "openid-client": "^6.9.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.0.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^9.1.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^8.4.0"
+  },
+  "engines": {
+    "node": ">=24.13 <25"
+  }
+}

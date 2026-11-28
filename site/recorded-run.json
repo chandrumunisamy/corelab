@@ -1,0 +1,1290 @@
+{
+  "runId": "76152c70-548c-43fe-a5e5-c7ea82228854",
+  "startedAt": "2026-11-28T11:36:54.833Z",
+  "elapsedMs": 328.44,
+  "originalGrant": "NSF-DMR-2408812",
+  "replacementGrant": "DOE-BES-2510440",
+  "variants": [
+    {
+      "id": "legacy",
+      "bookingId": "bk-8f0b8159-0aa8-40b0-8230-75aab31b5b6f",
+      "amountCents": 34000,
+      "balances": [
+        {
+          "stage": "Before booking",
+          "originalCents": 1842000,
+          "replacementCents": 960000
+        },
+        {
+          "stage": "After booking",
+          "originalCents": 1808000,
+          "replacementCents": 960000
+        },
+        {
+          "stage": "After grant switch",
+          "originalCents": 1842000,
+          "replacementCents": 926000
+        },
+        {
+          "stage": "After cancellation",
+          "originalCents": 1876000,
+          "replacementCents": 926000
+        }
+      ],
+      "checks": [
+        {
+          "name": "The replacement grant paid the charge",
+          "passed": true,
+          "detail": "The first grant is credited and the replacement grant is charged the same amount."
+        },
+        {
+          "name": "Both grants returned to their starting balances",
+          "passed": false,
+          "detail": "Recovery requires each grant to reconcile separately. A combined total can hide an error."
+        },
+        {
+          "name": "One refund is linked to the booking on the paying grant",
+          "passed": false,
+          "detail": "The ledger must contain one refund for the full amount on the replacement grant."
+        },
+        {
+          "name": "Recorded transactions explain both final balances",
+          "passed": false,
+          "detail": "Starting ledger balance minus charges plus credits equals the balance shown for each grant."
+        }
+      ],
+      "requests": [
+        {
+          "step": "Open researcher session",
+          "method": "POST",
+          "path": "/api/session/switch",
+          "status": 200,
+          "elapsedMs": 46.03,
+          "requestBody": {
+            "userId": "u1"
+          },
+          "evidence": {
+            "role": "researcher"
+          }
+        },
+        {
+          "step": "Open finance session",
+          "method": "POST",
+          "path": "/api/session/switch",
+          "status": 200,
+          "elapsedMs": 4.1,
+          "requestBody": {
+            "userId": "u3"
+          },
+          "evidence": {
+            "role": "finance"
+          }
+        },
+        {
+          "step": "Before booking",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 8.33,
+          "evidence": {
+            "grants": [
+              {
+                "code": "NSF-DMR-2408812",
+                "balanceCents": 1842000
+              },
+              {
+                "code": "DOE-BES-2510440",
+                "balanceCents": 960000
+              }
+            ]
+          }
+        },
+        {
+          "step": "Read facility booking dates",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 5.99
+        },
+        {
+          "step": "Check availability for original grant",
+          "method": "GET",
+          "path": "/api/instruments/i1/availability?day=2026-12-01&grantId=g1",
+          "status": 200,
+          "elapsedMs": 4.84,
+          "evidence": {
+            "quoteCents": 34000,
+            "selectedStart": "2026-12-01T13:00:00.000Z"
+          }
+        },
+        {
+          "step": "Book a four-hour session",
+          "method": "POST",
+          "path": "/api/bookings",
+          "status": 200,
+          "elapsedMs": 5.75,
+          "requestBody": {
+            "instrumentId": "i1",
+            "grantId": "g1",
+            "start": "2026-12-01T13:00:00.000Z",
+            "hours": 4
+          },
+          "evidence": {
+            "bookingId": "bk-8f0b8159-0aa8-40b0-8230-75aab31b5b6f",
+            "grantId": "g1",
+            "amountCents": 34000,
+            "start": "2026-12-01T13:00:00.000Z"
+          }
+        },
+        {
+          "step": "After booking",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 4.78,
+          "evidence": {
+            "grants": [
+              {
+                "code": "NSF-DMR-2408812",
+                "balanceCents": 1808000
+              },
+              {
+                "code": "DOE-BES-2510440",
+                "balanceCents": 960000
+              }
+            ]
+          }
+        },
+        {
+          "step": "Create finance batch",
+          "method": "POST",
+          "path": "/api/finance/batches",
+          "status": 200,
+          "elapsedMs": 2.88,
+          "requestBody": {
+            "facilityId": "materials"
+          },
+          "evidence": {
+            "batchId": "a9c9103a-a29d-46f8-a859-0033137bb6fa"
+          }
+        },
+        {
+          "step": "Download finance CSV",
+          "method": "GET",
+          "path": "/api/finance/batches/a9c9103a-a29d-46f8-a859-0033137bb6fa/export",
+          "status": 200,
+          "elapsedMs": 3.74,
+          "evidence": {
+            "batchId": "a9c9103a-a29d-46f8-a859-0033137bb6fa",
+            "chargeId": "fe222ac0-b42f-40b8-baac-cfc13c9bcd73",
+            "reference": "bk-8f0b8159-0aa8-40b0-8230-75aab31b5b6f",
+            "amountCents": 34000
+          }
+        },
+        {
+          "step": "Import a sample rejection",
+          "method": "POST",
+          "path": "/api/finance/batches/a9c9103a-a29d-46f8-a859-0033137bb6fa/receipt",
+          "status": 200,
+          "elapsedMs": 3.64,
+          "requestBody": {
+            "csv": "batch_id,charge_id,result,reason\na9c9103a-a29d-46f8-a859-0033137bb6fa,fe222ac0-b42f-40b8-baac-cfc13c9bcd73,rejected,Sample finance rejection\n"
+          },
+          "evidence": {
+            "batchId": "a9c9103a-a29d-46f8-a859-0033137bb6fa",
+            "chargeId": "fe222ac0-b42f-40b8-baac-cfc13c9bcd73",
+            "result": "rejected",
+            "imported": 1,
+            "unchanged": 0
+          }
+        },
+        {
+          "step": "Read finance evidence for the grant rule",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 3.91,
+          "evidence": {
+            "reviewAt": "2026-11-28T11:36:54.962Z",
+            "proposal": {
+              "action": "move",
+              "grantId": "g2"
+            }
+          }
+        },
+        {
+          "step": "Move charge to replacement grant",
+          "method": "POST",
+          "path": "/api/charges/fe222ac0-b42f-40b8-baac-cfc13c9bcd73/recharge",
+          "status": 200,
+          "elapsedMs": 2.33,
+          "requestBody": {
+            "grantId": "g2"
+          },
+          "evidence": {
+            "chargeId": "eb664f16-7bf0-4188-92c8-3826fc583211",
+            "grantId": "g2",
+            "amountCents": 34000
+          }
+        },
+        {
+          "step": "After grant switch",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 5.41,
+          "evidence": {
+            "grants": [
+              {
+                "code": "NSF-DMR-2408812",
+                "balanceCents": 1842000
+              },
+              {
+                "code": "DOE-BES-2510440",
+                "balanceCents": 926000
+              }
+            ]
+          }
+        },
+        {
+          "step": "Cancel the booking",
+          "method": "POST",
+          "path": "/api/bookings/bk-8f0b8159-0aa8-40b0-8230-75aab31b5b6f/cancel",
+          "status": 200,
+          "elapsedMs": 1.65,
+          "requestBody": {},
+          "evidence": {
+            "bookingId": "bk-8f0b8159-0aa8-40b0-8230-75aab31b5b6f",
+            "status": "cancelled"
+          }
+        },
+        {
+          "step": "After cancellation",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 4.27,
+          "evidence": {
+            "grants": [
+              {
+                "code": "NSF-DMR-2408812",
+                "balanceCents": 1876000
+              },
+              {
+                "code": "DOE-BES-2510440",
+                "balanceCents": 926000
+              }
+            ]
+          }
+        },
+        {
+          "step": "Read the booking ledger",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 3.39,
+          "evidence": {
+            "postings": [
+              {
+                "id": "fe222ac0-b42f-40b8-baac-cfc13c9bcd73",
+                "grantId": "g1",
+                "chargeCents": 34000,
+                "postingKind": "debit",
+                "ledgerDeltaCents": -34000
+              },
+              {
+                "id": "41fc8298-97e2-40c9-867d-2b8db5dcaa08",
+                "grantId": "g1",
+                "chargeCents": -34000,
+                "postingKind": "transfer_credit",
+                "reversesChargeId": "fe222ac0-b42f-40b8-baac-cfc13c9bcd73",
+                "ledgerDeltaCents": 34000
+              },
+              {
+                "id": "eb664f16-7bf0-4188-92c8-3826fc583211",
+                "grantId": "g2",
+                "chargeCents": 34000,
+                "postingKind": "transfer_debit",
+                "ledgerDeltaCents": -34000
+              },
+              {
+                "id": "0b9b5290-dc7e-4a56-9f0d-48f805104c72",
+                "grantId": "g1",
+                "chargeCents": -34000
+              }
+            ]
+          }
+        },
+        {
+          "step": "Read grant ledger totals",
+          "method": "GET",
+          "path": "/api/grants/accounting",
+          "status": 200,
+          "elapsedMs": 1.39,
+          "evidence": {
+            "totals": [
+              {
+                "grantId": "g1",
+                "opening": 18520,
+                "debits": 440,
+                "credits": 340
+              },
+              {
+                "grantId": "g2",
+                "opening": 9600,
+                "debits": 340,
+                "credits": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "balance-only",
+      "bookingId": "bk-f60f569b-00c9-4ada-a32b-4f1e20fe8383",
+      "amountCents": 34000,
+      "balances": [
+        {
+          "stage": "Before booking",
+          "originalCents": 1842000,
+          "replacementCents": 960000
+        },
+        {
+          "stage": "After booking",
+          "originalCents": 1808000,
+          "replacementCents": 960000
+        },
+        {
+          "stage": "After grant switch",
+          "originalCents": 1842000,
+          "replacementCents": 926000
+        },
+        {
+          "stage": "After cancellation",
+          "originalCents": 1842000,
+          "replacementCents": 960000
+        }
+      ],
+      "checks": [
+        {
+          "name": "The replacement grant paid the charge",
+          "passed": true,
+          "detail": "The first grant is credited and the replacement grant is charged the same amount."
+        },
+        {
+          "name": "Both grants returned to their starting balances",
+          "passed": true,
+          "detail": "Recovery requires each grant to reconcile separately. A combined total can hide an error."
+        },
+        {
+          "name": "One refund is linked to the booking on the paying grant",
+          "passed": false,
+          "detail": "The ledger must contain one refund for the full amount on the replacement grant."
+        },
+        {
+          "name": "Recorded transactions explain both final balances",
+          "passed": false,
+          "detail": "Starting ledger balance minus charges plus credits equals the balance shown for each grant."
+        }
+      ],
+      "requests": [
+        {
+          "step": "Open researcher session",
+          "method": "POST",
+          "path": "/api/session/switch",
+          "status": 200,
+          "elapsedMs": 5.08,
+          "requestBody": {
+            "userId": "u1"
+          },
+          "evidence": {
+            "role": "researcher"
+          }
+        },
+        {
+          "step": "Open finance session",
+          "method": "POST",
+          "path": "/api/session/switch",
+          "status": 200,
+          "elapsedMs": 2.41,
+          "requestBody": {
+            "userId": "u3"
+          },
+          "evidence": {
+            "role": "finance"
+          }
+        },
+        {
+          "step": "Before booking",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 7.99,
+          "evidence": {
+            "grants": [
+              {
+                "code": "NSF-DMR-2408812",
+                "balanceCents": 1842000
+              },
+              {
+                "code": "DOE-BES-2510440",
+                "balanceCents": 960000
+              }
+            ]
+          }
+        },
+        {
+          "step": "Read facility booking dates",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 3.53
+        },
+        {
+          "step": "Check availability for original grant",
+          "method": "GET",
+          "path": "/api/instruments/i1/availability?day=2026-12-01&grantId=g1",
+          "status": 200,
+          "elapsedMs": 2.28,
+          "evidence": {
+            "quoteCents": 34000,
+            "selectedStart": "2026-12-01T13:00:00.000Z"
+          }
+        },
+        {
+          "step": "Book a four-hour session",
+          "method": "POST",
+          "path": "/api/bookings",
+          "status": 200,
+          "elapsedMs": 2.79,
+          "requestBody": {
+            "instrumentId": "i1",
+            "grantId": "g1",
+            "start": "2026-12-01T13:00:00.000Z",
+            "hours": 4
+          },
+          "evidence": {
+            "bookingId": "bk-f60f569b-00c9-4ada-a32b-4f1e20fe8383",
+            "grantId": "g1",
+            "amountCents": 34000,
+            "start": "2026-12-01T13:00:00.000Z"
+          }
+        },
+        {
+          "step": "After booking",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 3.27,
+          "evidence": {
+            "grants": [
+              {
+                "code": "NSF-DMR-2408812",
+                "balanceCents": 1808000
+              },
+              {
+                "code": "DOE-BES-2510440",
+                "balanceCents": 960000
+              }
+            ]
+          }
+        },
+        {
+          "step": "Create finance batch",
+          "method": "POST",
+          "path": "/api/finance/batches",
+          "status": 200,
+          "elapsedMs": 1.85,
+          "requestBody": {
+            "facilityId": "materials"
+          },
+          "evidence": {
+            "batchId": "a234f442-51ca-4014-a87b-d1c36d7ce046"
+          }
+        },
+        {
+          "step": "Download finance CSV",
+          "method": "GET",
+          "path": "/api/finance/batches/a234f442-51ca-4014-a87b-d1c36d7ce046/export",
+          "status": 200,
+          "elapsedMs": 1.15,
+          "evidence": {
+            "batchId": "a234f442-51ca-4014-a87b-d1c36d7ce046",
+            "chargeId": "03540fe6-7a4d-4e95-a0cc-ddfb31d9db8f",
+            "reference": "bk-f60f569b-00c9-4ada-a32b-4f1e20fe8383",
+            "amountCents": 34000
+          }
+        },
+        {
+          "step": "Import a sample rejection",
+          "method": "POST",
+          "path": "/api/finance/batches/a234f442-51ca-4014-a87b-d1c36d7ce046/receipt",
+          "status": 200,
+          "elapsedMs": 1.96,
+          "requestBody": {
+            "csv": "batch_id,charge_id,result,reason\na234f442-51ca-4014-a87b-d1c36d7ce046,03540fe6-7a4d-4e95-a0cc-ddfb31d9db8f,rejected,Sample finance rejection\n"
+          },
+          "evidence": {
+            "batchId": "a234f442-51ca-4014-a87b-d1c36d7ce046",
+            "chargeId": "03540fe6-7a4d-4e95-a0cc-ddfb31d9db8f",
+            "result": "rejected",
+            "imported": 1,
+            "unchanged": 0
+          }
+        },
+        {
+          "step": "Read finance evidence for the grant rule",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 3.8,
+          "evidence": {
+            "reviewAt": "2026-11-28T11:36:55.027Z",
+            "proposal": {
+              "action": "move",
+              "grantId": "g2"
+            }
+          }
+        },
+        {
+          "step": "Move charge to replacement grant",
+          "method": "POST",
+          "path": "/api/charges/03540fe6-7a4d-4e95-a0cc-ddfb31d9db8f/recharge",
+          "status": 200,
+          "elapsedMs": 1.86,
+          "requestBody": {
+            "grantId": "g2"
+          },
+          "evidence": {
+            "chargeId": "adfee6f8-3b94-4ede-acc7-f3735a0ec0a2",
+            "grantId": "g2",
+            "amountCents": 34000
+          }
+        },
+        {
+          "step": "After grant switch",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 3.73,
+          "evidence": {
+            "grants": [
+              {
+                "code": "NSF-DMR-2408812",
+                "balanceCents": 1842000
+              },
+              {
+                "code": "DOE-BES-2510440",
+                "balanceCents": 926000
+              }
+            ]
+          }
+        },
+        {
+          "step": "Cancel the booking",
+          "method": "POST",
+          "path": "/api/bookings/bk-f60f569b-00c9-4ada-a32b-4f1e20fe8383/cancel",
+          "status": 200,
+          "elapsedMs": 1.22,
+          "requestBody": {},
+          "evidence": {
+            "bookingId": "bk-f60f569b-00c9-4ada-a32b-4f1e20fe8383",
+            "status": "cancelled"
+          }
+        },
+        {
+          "step": "After cancellation",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 3.8,
+          "evidence": {
+            "grants": [
+              {
+                "code": "NSF-DMR-2408812",
+                "balanceCents": 1842000
+              },
+              {
+                "code": "DOE-BES-2510440",
+                "balanceCents": 960000
+              }
+            ]
+          }
+        },
+        {
+          "step": "Read the booking ledger",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 3.86,
+          "evidence": {
+            "postings": [
+              {
+                "id": "03540fe6-7a4d-4e95-a0cc-ddfb31d9db8f",
+                "grantId": "g1",
+                "chargeCents": 34000,
+                "postingKind": "debit",
+                "ledgerDeltaCents": -34000
+              },
+              {
+                "id": "b2823a9c-87e3-4a1d-8d60-749e8da3b03d",
+                "grantId": "g1",
+                "chargeCents": -34000,
+                "postingKind": "transfer_credit",
+                "reversesChargeId": "03540fe6-7a4d-4e95-a0cc-ddfb31d9db8f",
+                "ledgerDeltaCents": 34000
+              },
+              {
+                "id": "adfee6f8-3b94-4ede-acc7-f3735a0ec0a2",
+                "grantId": "g2",
+                "chargeCents": 34000,
+                "postingKind": "transfer_debit",
+                "ledgerDeltaCents": -34000
+              }
+            ]
+          }
+        },
+        {
+          "step": "Read grant ledger totals",
+          "method": "GET",
+          "path": "/api/grants/accounting",
+          "status": 200,
+          "elapsedMs": 1.41,
+          "evidence": {
+            "totals": [
+              {
+                "grantId": "g1",
+                "opening": 18520,
+                "debits": 440,
+                "credits": 340
+              },
+              {
+                "grantId": "g2",
+                "opening": 9600,
+                "debits": 340,
+                "credits": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "linked-ledger",
+      "bookingId": "bk-2f512c35-ed32-49b0-b4ed-ace433ba6daf",
+      "amountCents": 34000,
+      "balances": [
+        {
+          "stage": "Before booking",
+          "originalCents": 1842000,
+          "replacementCents": 960000
+        },
+        {
+          "stage": "After booking",
+          "originalCents": 1808000,
+          "replacementCents": 960000
+        },
+        {
+          "stage": "After grant switch",
+          "originalCents": 1842000,
+          "replacementCents": 926000
+        },
+        {
+          "stage": "After cancellation",
+          "originalCents": 1842000,
+          "replacementCents": 960000
+        }
+      ],
+      "checks": [
+        {
+          "name": "The replacement grant paid the charge",
+          "passed": true,
+          "detail": "The first grant is credited and the replacement grant is charged the same amount."
+        },
+        {
+          "name": "Both grants returned to their starting balances",
+          "passed": true,
+          "detail": "Recovery requires each grant to reconcile separately. A combined total can hide an error."
+        },
+        {
+          "name": "One refund is linked to the booking on the paying grant",
+          "passed": true,
+          "detail": "The ledger must contain one refund for the full amount on the replacement grant."
+        },
+        {
+          "name": "Recorded transactions explain both final balances",
+          "passed": true,
+          "detail": "Starting ledger balance minus charges plus credits equals the balance shown for each grant."
+        }
+      ],
+      "requests": [
+        {
+          "step": "Open researcher session",
+          "method": "POST",
+          "path": "/api/session/switch",
+          "status": 200,
+          "elapsedMs": 3.39,
+          "requestBody": {
+            "userId": "u1"
+          },
+          "evidence": {
+            "role": "researcher"
+          }
+        },
+        {
+          "step": "Open finance session",
+          "method": "POST",
+          "path": "/api/session/switch",
+          "status": 200,
+          "elapsedMs": 1.74,
+          "requestBody": {
+            "userId": "u3"
+          },
+          "evidence": {
+            "role": "finance"
+          }
+        },
+        {
+          "step": "Before booking",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 6.64,
+          "evidence": {
+            "grants": [
+              {
+                "code": "NSF-DMR-2408812",
+                "balanceCents": 1842000
+              },
+              {
+                "code": "DOE-BES-2510440",
+                "balanceCents": 960000
+              }
+            ]
+          }
+        },
+        {
+          "step": "Read facility booking dates",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 4.28
+        },
+        {
+          "step": "Check availability for original grant",
+          "method": "GET",
+          "path": "/api/instruments/i1/availability?day=2026-12-01&grantId=g1",
+          "status": 200,
+          "elapsedMs": 1.67,
+          "evidence": {
+            "quoteCents": 34000,
+            "selectedStart": "2026-12-01T13:00:00.000Z"
+          }
+        },
+        {
+          "step": "Book a four-hour session",
+          "method": "POST",
+          "path": "/api/bookings",
+          "status": 200,
+          "elapsedMs": 3.29,
+          "requestBody": {
+            "instrumentId": "i1",
+            "grantId": "g1",
+            "start": "2026-12-01T13:00:00.000Z",
+            "hours": 4
+          },
+          "evidence": {
+            "bookingId": "bk-2f512c35-ed32-49b0-b4ed-ace433ba6daf",
+            "grantId": "g1",
+            "amountCents": 34000,
+            "start": "2026-12-01T13:00:00.000Z"
+          }
+        },
+        {
+          "step": "After booking",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 3.11,
+          "evidence": {
+            "grants": [
+              {
+                "code": "NSF-DMR-2408812",
+                "balanceCents": 1808000
+              },
+              {
+                "code": "DOE-BES-2510440",
+                "balanceCents": 960000
+              }
+            ]
+          }
+        },
+        {
+          "step": "Create finance batch",
+          "method": "POST",
+          "path": "/api/finance/batches",
+          "status": 200,
+          "elapsedMs": 2.82,
+          "requestBody": {
+            "facilityId": "materials"
+          },
+          "evidence": {
+            "batchId": "2b938519-dd3b-4109-b390-02bcd82e4729"
+          }
+        },
+        {
+          "step": "Download finance CSV",
+          "method": "GET",
+          "path": "/api/finance/batches/2b938519-dd3b-4109-b390-02bcd82e4729/export",
+          "status": 200,
+          "elapsedMs": 1.34,
+          "evidence": {
+            "batchId": "2b938519-dd3b-4109-b390-02bcd82e4729",
+            "chargeId": "c72fee8b-1d13-4291-a86d-ef9bcface2b8",
+            "reference": "bk-2f512c35-ed32-49b0-b4ed-ace433ba6daf",
+            "amountCents": 34000
+          }
+        },
+        {
+          "step": "Import a sample rejection",
+          "method": "POST",
+          "path": "/api/finance/batches/2b938519-dd3b-4109-b390-02bcd82e4729/receipt",
+          "status": 200,
+          "elapsedMs": 2.28,
+          "requestBody": {
+            "csv": "batch_id,charge_id,result,reason\n2b938519-dd3b-4109-b390-02bcd82e4729,c72fee8b-1d13-4291-a86d-ef9bcface2b8,rejected,Sample finance rejection\n"
+          },
+          "evidence": {
+            "batchId": "2b938519-dd3b-4109-b390-02bcd82e4729",
+            "chargeId": "c72fee8b-1d13-4291-a86d-ef9bcface2b8",
+            "result": "rejected",
+            "imported": 1,
+            "unchanged": 0
+          }
+        },
+        {
+          "step": "Read finance evidence for the grant rule",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 3.89,
+          "evidence": {
+            "reviewAt": "2026-11-28T11:36:55.087Z",
+            "proposal": {
+              "action": "move",
+              "grantId": "g2"
+            }
+          }
+        },
+        {
+          "step": "Move charge to replacement grant",
+          "method": "POST",
+          "path": "/api/charges/c72fee8b-1d13-4291-a86d-ef9bcface2b8/recharge",
+          "status": 200,
+          "elapsedMs": 1.98,
+          "requestBody": {
+            "grantId": "g2"
+          },
+          "evidence": {
+            "chargeId": "58dddd8e-9c2c-4aa3-8d2d-17f533be6002",
+            "grantId": "g2",
+            "amountCents": 34000
+          }
+        },
+        {
+          "step": "After grant switch",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 3.29,
+          "evidence": {
+            "grants": [
+              {
+                "code": "NSF-DMR-2408812",
+                "balanceCents": 1842000
+              },
+              {
+                "code": "DOE-BES-2510440",
+                "balanceCents": 926000
+              }
+            ]
+          }
+        },
+        {
+          "step": "Cancel the booking",
+          "method": "POST",
+          "path": "/api/bookings/bk-2f512c35-ed32-49b0-b4ed-ace433ba6daf/cancel",
+          "status": 200,
+          "elapsedMs": 1.72,
+          "requestBody": {},
+          "evidence": {
+            "bookingId": "bk-2f512c35-ed32-49b0-b4ed-ace433ba6daf",
+            "status": "cancelled"
+          }
+        },
+        {
+          "step": "After cancellation",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 3.95,
+          "evidence": {
+            "grants": [
+              {
+                "code": "NSF-DMR-2408812",
+                "balanceCents": 1842000
+              },
+              {
+                "code": "DOE-BES-2510440",
+                "balanceCents": 960000
+              }
+            ]
+          }
+        },
+        {
+          "step": "Read the booking ledger",
+          "method": "GET",
+          "path": "/api/bootstrap",
+          "status": 200,
+          "elapsedMs": 3.52,
+          "evidence": {
+            "postings": [
+              {
+                "id": "c72fee8b-1d13-4291-a86d-ef9bcface2b8",
+                "grantId": "g1",
+                "chargeCents": 34000,
+                "postingKind": "debit",
+                "ledgerDeltaCents": -34000
+              },
+              {
+                "id": "7bb6c659-15ab-4021-a789-09c74f2d97a8",
+                "grantId": "g1",
+                "chargeCents": -34000,
+                "postingKind": "transfer_credit",
+                "reversesChargeId": "c72fee8b-1d13-4291-a86d-ef9bcface2b8",
+                "ledgerDeltaCents": 34000
+              },
+              {
+                "id": "58dddd8e-9c2c-4aa3-8d2d-17f533be6002",
+                "grantId": "g2",
+                "chargeCents": 34000,
+                "postingKind": "transfer_debit",
+                "ledgerDeltaCents": -34000
+              },
+              {
+                "id": "a9c8bc4c-2d96-420e-af0b-e79f03ffef24",
+                "grantId": "g2",
+                "chargeCents": -34000,
+                "postingKind": "cancellation",
+                "reversesChargeId": "58dddd8e-9c2c-4aa3-8d2d-17f533be6002",
+                "ledgerDeltaCents": 34000
+              }
+            ]
+          }
+        },
+        {
+          "step": "Read grant ledger totals",
+          "method": "GET",
+          "path": "/api/grants/accounting",
+          "status": 200,
+          "elapsedMs": 1.18,
+          "evidence": {
+            "totals": [
+              {
+                "grantId": "g1",
+                "opening": 18520,
+                "debits": 440,
+                "credits": 340
+              },
+              {
+                "grantId": "g2",
+                "opening": 9600,
+                "debits": 340,
+                "credits": 340
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "regressions": {
+    "checks": [
+      {
+        "name": "A same-grant move is refused",
+        "passed": true,
+        "detail": "Expected HTTP 422 and unchanged balances. The request would not move the charge."
+      },
+      {
+        "name": "Cancellation without a grant switch refunds the original grant",
+        "passed": true,
+        "detail": "The original grant paid this booking, so it receives the credit."
+      },
+      {
+        "name": "Retrying cancellation does not issue a second refund",
+        "passed": true,
+        "detail": "Expected HTTP 200 for the retry, with one refund and unchanged balances."
+      }
+    ],
+    "requests": [
+      {
+        "step": "Open researcher session",
+        "method": "POST",
+        "path": "/api/session/switch",
+        "status": 200,
+        "elapsedMs": 3.11,
+        "requestBody": {
+          "userId": "u1"
+        },
+        "evidence": {
+          "role": "researcher"
+        }
+      },
+      {
+        "step": "Open finance session",
+        "method": "POST",
+        "path": "/api/session/switch",
+        "status": 200,
+        "elapsedMs": 3.13,
+        "requestBody": {
+          "userId": "u3"
+        },
+        "evidence": {
+          "role": "finance"
+        }
+      },
+      {
+        "step": "Before booking",
+        "method": "GET",
+        "path": "/api/bootstrap",
+        "status": 200,
+        "elapsedMs": 3.34,
+        "evidence": {
+          "grants": [
+            {
+              "code": "NSF-DMR-2408812",
+              "balanceCents": 1842000
+            },
+            {
+              "code": "DOE-BES-2510440",
+              "balanceCents": 960000
+            }
+          ]
+        }
+      },
+      {
+        "step": "Read facility booking dates",
+        "method": "GET",
+        "path": "/api/bootstrap",
+        "status": 200,
+        "elapsedMs": 2.82
+      },
+      {
+        "step": "Check availability for original grant",
+        "method": "GET",
+        "path": "/api/instruments/i1/availability?day=2026-12-01&grantId=g1",
+        "status": 200,
+        "elapsedMs": 1.85,
+        "evidence": {
+          "quoteCents": 34000,
+          "selectedStart": "2026-12-01T13:00:00.000Z"
+        }
+      },
+      {
+        "step": "Book a four-hour session",
+        "method": "POST",
+        "path": "/api/bookings",
+        "status": 200,
+        "elapsedMs": 2.27,
+        "requestBody": {
+          "instrumentId": "i1",
+          "grantId": "g1",
+          "start": "2026-12-01T13:00:00.000Z",
+          "hours": 4
+        },
+        "evidence": {
+          "bookingId": "bk-ad225f59-d7ae-4b1f-8aac-69309cbebad2",
+          "grantId": "g1",
+          "amountCents": 34000,
+          "start": "2026-12-01T13:00:00.000Z"
+        }
+      },
+      {
+        "step": "Create finance batch",
+        "method": "POST",
+        "path": "/api/finance/batches",
+        "status": 200,
+        "elapsedMs": 1.56,
+        "requestBody": {
+          "facilityId": "materials"
+        },
+        "evidence": {
+          "batchId": "7682b6ea-3407-405f-b9c3-aa9e4b16d4f6"
+        }
+      },
+      {
+        "step": "Download finance CSV",
+        "method": "GET",
+        "path": "/api/finance/batches/7682b6ea-3407-405f-b9c3-aa9e4b16d4f6/export",
+        "status": 200,
+        "elapsedMs": 1.01,
+        "evidence": {
+          "batchId": "7682b6ea-3407-405f-b9c3-aa9e4b16d4f6",
+          "chargeId": "66e57022-4aa9-4a09-9bd5-a09f200851e2",
+          "reference": "bk-ad225f59-d7ae-4b1f-8aac-69309cbebad2",
+          "amountCents": 34000
+        }
+      },
+      {
+        "step": "Import a sample rejection",
+        "method": "POST",
+        "path": "/api/finance/batches/7682b6ea-3407-405f-b9c3-aa9e4b16d4f6/receipt",
+        "status": 200,
+        "elapsedMs": 2.42,
+        "requestBody": {
+          "csv": "batch_id,charge_id,result,reason\n7682b6ea-3407-405f-b9c3-aa9e4b16d4f6,66e57022-4aa9-4a09-9bd5-a09f200851e2,rejected,Sample finance rejection\n"
+        },
+        "evidence": {
+          "batchId": "7682b6ea-3407-405f-b9c3-aa9e4b16d4f6",
+          "chargeId": "66e57022-4aa9-4a09-9bd5-a09f200851e2",
+          "result": "rejected",
+          "imported": 1,
+          "unchanged": 0
+        }
+      },
+      {
+        "step": "Before same-grant request",
+        "method": "GET",
+        "path": "/api/bootstrap",
+        "status": 200,
+        "elapsedMs": 3.05,
+        "evidence": {
+          "grants": [
+            {
+              "code": "NSF-DMR-2408812",
+              "balanceCents": 1808000
+            },
+            {
+              "code": "DOE-BES-2510440",
+              "balanceCents": 960000
+            }
+          ]
+        }
+      },
+      {
+        "step": "Try to move the charge to the same grant",
+        "method": "POST",
+        "path": "/api/charges/66e57022-4aa9-4a09-9bd5-a09f200851e2/recharge",
+        "status": 422,
+        "elapsedMs": 2.02,
+        "requestBody": {
+          "grantId": "g1"
+        },
+        "evidence": {
+          "error": "Choose a different grant.",
+          "code": "invalid_submission"
+        }
+      },
+      {
+        "step": "After same-grant request",
+        "method": "GET",
+        "path": "/api/bootstrap",
+        "status": 200,
+        "elapsedMs": 3.37,
+        "evidence": {
+          "grants": [
+            {
+              "code": "NSF-DMR-2408812",
+              "balanceCents": 1808000
+            },
+            {
+              "code": "DOE-BES-2510440",
+              "balanceCents": 960000
+            }
+          ]
+        }
+      },
+      {
+        "step": "Cancel booking with no grant switch",
+        "method": "POST",
+        "path": "/api/bookings/bk-ad225f59-d7ae-4b1f-8aac-69309cbebad2/cancel",
+        "status": 200,
+        "elapsedMs": 2.55,
+        "requestBody": {}
+      },
+      {
+        "step": "After the first cancellation",
+        "method": "GET",
+        "path": "/api/bootstrap",
+        "status": 200,
+        "elapsedMs": 3.24,
+        "evidence": {
+          "grants": [
+            {
+              "code": "NSF-DMR-2408812",
+              "balanceCents": 1842000
+            },
+            {
+              "code": "DOE-BES-2510440",
+              "balanceCents": 960000
+            }
+          ]
+        }
+      },
+      {
+        "step": "Retry the same cancellation",
+        "method": "POST",
+        "path": "/api/bookings/bk-ad225f59-d7ae-4b1f-8aac-69309cbebad2/cancel",
+        "status": 200,
+        "elapsedMs": 1.01,
+        "requestBody": {}
+      },
+      {
+        "step": "After cancellation retry",
+        "method": "GET",
+        "path": "/api/bootstrap",
+        "status": 200,
+        "elapsedMs": 3.1,
+        "evidence": {
+          "grants": [
+            {
+              "code": "NSF-DMR-2408812",
+              "balanceCents": 1842000
+            },
+            {
+              "code": "DOE-BES-2510440",
+              "balanceCents": 960000
+            }
+          ]
+        }
+      },
+      {
+        "step": "Read the booking ledger",
+        "method": "GET",
+        "path": "/api/bootstrap",
+        "status": 200,
+        "elapsedMs": 4.37,
+        "evidence": {
+          "postings": [
+            {
+              "id": "66e57022-4aa9-4a09-9bd5-a09f200851e2",
+              "grantId": "g1",
+              "chargeCents": 34000,
+              "postingKind": "debit",
+              "ledgerDeltaCents": -34000
+            },
+            {
+              "id": "6b032c13-947a-49a2-be05-03f717103eee",
+              "grantId": "g1",
+              "chargeCents": -34000,
+              "postingKind": "cancellation",
+              "reversesChargeId": "66e57022-4aa9-4a09-9bd5-a09f200851e2",
+              "ledgerDeltaCents": 34000
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

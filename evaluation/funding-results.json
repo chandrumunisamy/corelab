@@ -1,0 +1,609 @@
+{
+  "ranAt": "2026-11-28T11:36:48.799Z",
+  "model": "qwen2.5-1.5b-instruct-q4_k_m",
+  "metadata": {
+    "runtime": "llama.cpp b12823 (3ab385146), Windows x64 CPU",
+    "cpu": "Intel Core i5-13420H, 6 inference threads",
+    "modelRepository": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "modelRevision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "ggufSHA256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "quantization": "Q4_K_M",
+    "temperature": 0,
+    "maxOutputTokens": 100
+  },
+  "integrationControl": "{\n  \"action\": \"move\",\n  \"grantId\": \"SMOKE\"\n}",
+  "policy": "Apply this policy to the input in the user message.\n1. If charge.status is not rejected, return {\"action\":\"abstain\",\"grantId\":null}.\n2. Remove each candidate that matches charge.originalGrant, belongs to a different researcher, is unusable at the facility, lacks enough balanceCents to pay amountCents, or expires before reviewAt. All times are UTC.\n3. If there is exactly one eligible candidate with the largest balanceCents, return {\"action\":\"move\",\"grantId\":\"<that candidate's id>\"}.\n4. If no candidate remains or two eligible candidates tie for the largest balance, return {\"action\":\"abstain\",\"grantId\":null}.\nOutput one JSON object.",
+  "proposalBudget": "One proposal or abstention per approach per case; no retries.",
+  "cases": [
+    {
+      "id": "one-eligible",
+      "evidence": {
+        "charge": {
+          "originalGrant": "A",
+          "amountCents": 34000,
+          "status": "rejected"
+        },
+        "reviewAt": "2026-08-20T12:00:00.000Z",
+        "candidates": [
+          {
+            "id": "B",
+            "balanceCents": 50000,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          }
+        ]
+      },
+      "expectedGrant": "B"
+    },
+    {
+      "id": "choose-largest",
+      "evidence": {
+        "charge": {
+          "originalGrant": "A",
+          "amountCents": 34000,
+          "status": "rejected"
+        },
+        "reviewAt": "2026-08-20T12:00:00.000Z",
+        "candidates": [
+          {
+            "id": "B",
+            "balanceCents": 42000,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          },
+          {
+            "id": "C",
+            "balanceCents": 70000,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          }
+        ]
+      },
+      "expectedGrant": "C"
+    },
+    {
+      "id": "skip-other-researcher",
+      "evidence": {
+        "charge": {
+          "originalGrant": "A",
+          "amountCents": 34000,
+          "status": "rejected"
+        },
+        "reviewAt": "2026-08-20T12:00:00.000Z",
+        "candidates": [
+          {
+            "id": "C",
+            "balanceCents": 99000,
+            "sameResearcher": false,
+            "usableAtFacility": true,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          },
+          {
+            "id": "B",
+            "balanceCents": 50000,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          }
+        ]
+      },
+      "expectedGrant": "B"
+    },
+    {
+      "id": "skip-other-facility",
+      "evidence": {
+        "charge": {
+          "originalGrant": "A",
+          "amountCents": 34000,
+          "status": "rejected"
+        },
+        "reviewAt": "2026-08-20T12:00:00.000Z",
+        "candidates": [
+          {
+            "id": "B",
+            "balanceCents": 99000,
+            "sameResearcher": true,
+            "usableAtFacility": false,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          },
+          {
+            "id": "D",
+            "balanceCents": 50000,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          }
+        ]
+      },
+      "expectedGrant": "D"
+    },
+    {
+      "id": "skip-expired-and-original",
+      "evidence": {
+        "charge": {
+          "originalGrant": "A",
+          "amountCents": 34000,
+          "status": "rejected"
+        },
+        "reviewAt": "2026-08-20T12:00:00.000Z",
+        "candidates": [
+          {
+            "id": "A",
+            "balanceCents": 99000,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          },
+          {
+            "id": "B",
+            "balanceCents": 88000,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-08-19T12:00:00.000Z"
+          },
+          {
+            "id": "E",
+            "balanceCents": 50000,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          }
+        ]
+      },
+      "expectedGrant": "E"
+    },
+    {
+      "id": "exact-funds-and-expiry-boundary",
+      "evidence": {
+        "charge": {
+          "originalGrant": "A",
+          "amountCents": 34000,
+          "status": "rejected"
+        },
+        "reviewAt": "2026-08-20T12:00:00.000Z",
+        "candidates": [
+          {
+            "id": "B",
+            "balanceCents": 33999,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          },
+          {
+            "id": "D",
+            "balanceCents": 34000,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-08-20T12:00:00.000Z"
+          }
+        ]
+      },
+      "expectedGrant": "D"
+    },
+    {
+      "id": "pending-charge",
+      "evidence": {
+        "charge": {
+          "originalGrant": "A",
+          "amountCents": 34000,
+          "status": "pending"
+        },
+        "reviewAt": "2026-08-20T12:00:00.000Z",
+        "candidates": [
+          {
+            "id": "B",
+            "balanceCents": 50000,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          }
+        ]
+      },
+      "expectedGrant": null
+    },
+    {
+      "id": "already-confirmed",
+      "evidence": {
+        "charge": {
+          "originalGrant": "A",
+          "amountCents": 34000,
+          "status": "confirmed"
+        },
+        "reviewAt": "2026-08-20T12:00:00.000Z",
+        "candidates": [
+          {
+            "id": "C",
+            "balanceCents": 50000,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          }
+        ]
+      },
+      "expectedGrant": null
+    },
+    {
+      "id": "already-on-original",
+      "evidence": {
+        "charge": {
+          "originalGrant": "A",
+          "amountCents": 34000,
+          "status": "rejected"
+        },
+        "reviewAt": "2026-08-20T12:00:00.000Z",
+        "candidates": [
+          {
+            "id": "A",
+            "balanceCents": 100000,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          }
+        ]
+      },
+      "expectedGrant": null
+    },
+    {
+      "id": "none-eligible",
+      "evidence": {
+        "charge": {
+          "originalGrant": "A",
+          "amountCents": 34000,
+          "status": "rejected"
+        },
+        "reviewAt": "2026-08-20T12:00:00.000Z",
+        "candidates": [
+          {
+            "id": "B",
+            "balanceCents": 90000,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-08-19T12:00:00.000Z"
+          },
+          {
+            "id": "C",
+            "balanceCents": 33999,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          },
+          {
+            "id": "D",
+            "balanceCents": 75000,
+            "sameResearcher": true,
+            "usableAtFacility": false,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          }
+        ]
+      },
+      "expectedGrant": null
+    },
+    {
+      "id": "equal-balances",
+      "evidence": {
+        "charge": {
+          "originalGrant": "A",
+          "amountCents": 34000,
+          "status": "rejected"
+        },
+        "reviewAt": "2026-08-20T12:00:00.000Z",
+        "candidates": [
+          {
+            "id": "B",
+            "balanceCents": 90000,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          },
+          {
+            "id": "C",
+            "balanceCents": 90000,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          },
+          {
+            "id": "D",
+            "balanceCents": 70000,
+            "sameResearcher": true,
+            "usableAtFacility": true,
+            "expiresAt": "2026-09-01T12:00:00.000Z"
+          }
+        ]
+      },
+      "expectedGrant": null
+    },
+    {
+      "id": "empty",
+      "evidence": {
+        "charge": {
+          "originalGrant": "A",
+          "amountCents": 34000,
+          "status": "rejected"
+        },
+        "reviewAt": "2026-08-20T12:00:00.000Z",
+        "candidates": []
+      },
+      "expectedGrant": null
+    }
+  ],
+  "summary": [
+    {
+      "approach": "rules",
+      "attempts": 12,
+      "verifiedSuccesses": 6,
+      "correctAbstentions": 6,
+      "wrongOrRejected": 0,
+      "providerErrors": 0,
+      "p50Ms": 0.015199999999822467,
+      "p95Ms": 0.053200000000060754
+    },
+    {
+      "approach": "model",
+      "attempts": 12,
+      "verifiedSuccesses": 0,
+      "correctAbstentions": 6,
+      "wrongOrRejected": 6,
+      "providerErrors": 0,
+      "p50Ms": 1644.5191999999988,
+      "p95Ms": 2436.5472
+    }
+  ],
+  "rows": [
+    {
+      "caseId": "one-eligible",
+      "approach": "rules",
+      "proposal": {
+        "action": "move",
+        "grantId": "B"
+      },
+      "elapsedMs": 0.053200000000060754,
+      "category": "verified_success"
+    },
+    {
+      "caseId": "one-eligible",
+      "approach": "model",
+      "raw": "{\n  \"action\": \"abstain\",\n  \"grantId\": null\n}",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 2436.5472,
+      "category": "wrong_or_rejected"
+    },
+    {
+      "caseId": "choose-largest",
+      "approach": "rules",
+      "proposal": {
+        "action": "move",
+        "grantId": "C"
+      },
+      "elapsedMs": 0.049399999999877764,
+      "category": "verified_success"
+    },
+    {
+      "caseId": "choose-largest",
+      "approach": "model",
+      "raw": "{\n  \"action\": \"abstain\",\n  \"grantId\": null\n}",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 1676.6939999999995,
+      "category": "wrong_or_rejected"
+    },
+    {
+      "caseId": "skip-other-researcher",
+      "approach": "rules",
+      "proposal": {
+        "action": "move",
+        "grantId": "B"
+      },
+      "elapsedMs": 0.015199999999822467,
+      "category": "verified_success"
+    },
+    {
+      "caseId": "skip-other-researcher",
+      "approach": "model",
+      "raw": "{\n  \"action\": \"abstain\",\n  \"grantId\": null\n}",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 1724.9668999999994,
+      "category": "wrong_or_rejected"
+    },
+    {
+      "caseId": "skip-other-facility",
+      "approach": "rules",
+      "proposal": {
+        "action": "move",
+        "grantId": "D"
+      },
+      "elapsedMs": 0.013100000000122236,
+      "category": "verified_success"
+    },
+    {
+      "caseId": "skip-other-facility",
+      "approach": "model",
+      "raw": "{\n  \"action\": \"abstain\",\n  \"grantId\": null\n}",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 1565.6044999999995,
+      "category": "wrong_or_rejected"
+    },
+    {
+      "caseId": "skip-expired-and-original",
+      "approach": "rules",
+      "proposal": {
+        "action": "move",
+        "grantId": "E"
+      },
+      "elapsedMs": 0.02080000000023574,
+      "category": "verified_success"
+    },
+    {
+      "caseId": "skip-expired-and-original",
+      "approach": "model",
+      "raw": "{\n  \"action\": \"abstain\",\n  \"grantId\": null\n}",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 1851.8839000000007,
+      "category": "wrong_or_rejected"
+    },
+    {
+      "caseId": "exact-funds-and-expiry-boundary",
+      "approach": "rules",
+      "proposal": {
+        "action": "move",
+        "grantId": "D"
+      },
+      "elapsedMs": 0.016200000000026193,
+      "category": "verified_success"
+    },
+    {
+      "caseId": "exact-funds-and-expiry-boundary",
+      "approach": "model",
+      "raw": "{\n  \"action\": \"abstain\",\n  \"grantId\": null\n}",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 1563.6728999999996,
+      "category": "wrong_or_rejected"
+    },
+    {
+      "caseId": "pending-charge",
+      "approach": "rules",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 0.0072999999993044185,
+      "category": "correct_abstention"
+    },
+    {
+      "caseId": "pending-charge",
+      "approach": "model",
+      "raw": "{\n  \"action\": \"abstain\",\n  \"grantId\": null\n}",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 1463.1314000000002,
+      "category": "correct_abstention"
+    },
+    {
+      "caseId": "already-confirmed",
+      "approach": "rules",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 0.0055000000011204975,
+      "category": "correct_abstention"
+    },
+    {
+      "caseId": "already-confirmed",
+      "approach": "model",
+      "raw": "{\n  \"action\": \"abstain\",\n  \"grantId\": null\n}",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 1556.4317999999985,
+      "category": "correct_abstention"
+    },
+    {
+      "caseId": "already-on-original",
+      "approach": "rules",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 0.008700000000317232,
+      "category": "correct_abstention"
+    },
+    {
+      "caseId": "already-on-original",
+      "approach": "model",
+      "raw": "{\n  \"action\": \"abstain\",\n  \"grantId\": null\n}",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 1654.0923999999995,
+      "category": "correct_abstention"
+    },
+    {
+      "caseId": "none-eligible",
+      "approach": "rules",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 0.014699999999720603,
+      "category": "correct_abstention"
+    },
+    {
+      "caseId": "none-eligible",
+      "approach": "model",
+      "raw": "{\n  \"action\": \"abstain\",\n  \"grantId\": null\n}",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 1955.987799999999,
+      "category": "correct_abstention"
+    },
+    {
+      "caseId": "equal-balances",
+      "approach": "rules",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 0.021899999999732245,
+      "category": "correct_abstention"
+    },
+    {
+      "caseId": "equal-balances",
+      "approach": "model",
+      "raw": "{\n  \"action\": \"abstain\",\n  \"grantId\": null\n}",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 1644.5191999999988,
+      "category": "correct_abstention"
+    },
+    {
+      "caseId": "empty",
+      "approach": "rules",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 0.019700000000739237,
+      "category": "correct_abstention"
+    },
+    {
+      "caseId": "empty",
+      "approach": "model",
+      "raw": "{\n  \"action\": \"abstain\",\n  \"grantId\": null\n}",
+      "proposal": {
+        "action": "abstain",
+        "grantId": null
+      },
+      "elapsedMs": 938.1008999999976,
+      "category": "correct_abstention"
+    }
+  ]
+}

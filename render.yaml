@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: corelab-sandbox
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run start:sandbox
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24.13.0"
+      - key: CORELAB_HOST
+        value: "0.0.0.0"
+      - key: CORELAB_PAGES_ORIGIN
+        value: "https://chandrumunisamy.github.io"
