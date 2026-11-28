@@ -2,6 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "functions": {
-    "api/sandbox/refund.ts": { "maxDuration": 60 }
-  }
+    "api/sandbox/refund.mjs": {
+      "maxDuration": 60
+    }
+  },
+  "buildCommand": "npm run build:sandbox",
+  "outputDirectory": "public"
 }

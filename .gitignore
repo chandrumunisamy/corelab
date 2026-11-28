@@ -12,3 +12,4 @@ playwright-report/
 dist-pages/
 .vercel/
 *.gguf
+dist-vercel/

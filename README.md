@@ -6,7 +6,7 @@ CoreLab coordinates shared research instruments. Researchers book certified inst
 
 ## Public demo
 
-[Open the CoreLab refund sandbox](https://chandrumunisamy.github.io/corelab/). No sign-in or installation is required. **Show recorded run** opens a captured local run with its original ID and downloadable request evidence. When a live API is connected, **Run sandbox** creates a fresh run. The page labels the source of the evidence.
+[Open the CoreLab refund sandbox](https://chandrumunisamy.github.io/corelab/). No sign-in or installation is required. **Run sandbox** creates a fresh run with synthetic data. **Download run evidence** saves the requests, checks, and balances shown on the page. If the live service is unavailable, **Show recorded run** opens a labeled capture with its original run ID.
 
 ## Run the full workspace locally
 
@@ -60,6 +60,7 @@ The demo receipt format uses `batch_id,charge_id,result,reason`. Use `accepted` 
 npm run typecheck
 npm test
 npm run build
+npm run build:sandbox
 npx playwright install chromium
 npm run test:e2e
 ~~~
@@ -68,7 +69,7 @@ npm run test:e2e
 
 The GitHub Pages workflow builds the signed-out page with `npm run build:pages`. Run `npm run record:sandbox` to refresh its captured local run.
 
-The public API exposes only the refund exercise. For Vercel, import this repository under a personal Hobby account with the configured **Other** framework and Node 24. The root `vercel.json` declares the function at `/api/sandbox/refund`. The same app can run as a standalone service via `npm run start:sandbox`, including with the free Render blueprint in this repo. The API allows browser calls from `https://chandrumunisamy.github.io` by default. Set `CORELAB_PAGES_ORIGIN` if that origin changes.
+The public API exposes only the refund exercise. For Vercel, import this repository under a personal Hobby account with the configured **Other** framework and Node 24. The root `vercel.json` compiles the backend with `npm run build:sandbox` and deploys the function at `/api/sandbox/refund`. The same app can run as a standalone service via `npm run start:sandbox`, including with the free Render blueprint in this repo. The API allows browser calls from `https://chandrumunisamy.github.io` by default. Set `CORELAB_PAGES_ORIGIN` if that origin changes.
 
 After deploying and testing the endpoint, set the GitHub repository Actions variable `CORELAB_SANDBOX_API` to the API origin and rerun the Pages workflow. Without the variable, the page shows the recorded run. To exercise the two-origin setup locally, set `CORELAB_PAGES_ORIGIN` for the API and `VITE_CORELAB_SANDBOX_API` for the Pages build.
 
