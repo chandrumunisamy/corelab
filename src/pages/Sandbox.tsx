@@ -61,7 +61,7 @@ export default function Sandbox({ endpoint = '/api/sandbox/refund', recording }:
     <header className="page-header">
       <div>
         <h1>Booking and refund sandbox</h1>
-        <p>Book a microscope, move the charge to a second research grant, then cancel. See where the refund goes.</p>
+        <p>Follow a microscope booking from its first charge to the refund.</p>
       </div>
       <button className="btn" disabled={running} onClick={() => void run()}>
         <Play size={17} aria-hidden="true" />{running ? 'Running…' : endpoint ? (report && !recorded ? 'Run again' : 'Run sandbox') : 'Show recorded run'}
@@ -74,11 +74,9 @@ export default function Sandbox({ endpoint = '/api/sandbox/refund', recording }:
       <ol className="sandbox-steps">
         <li>Reserve four hours on the Helios microscope <ArrowRight size={15} aria-hidden="true" /></li>
         <li>Reject the first charge and choose a replacement grant <ArrowRight size={15} aria-hidden="true" /></li>
-        <li>Cancel and check both grants and the refund record</li>
+        <li>Cancel and verify the refund</li>
       </ol>
-      <p className="muted">{endpoint
-        ? 'Each run sends real requests to CoreLab with a fresh database for each version.'
-        : 'The recording comes from real CoreLab requests with a fresh database for each version.'} All three refund versions use the same workload and a rule to choose the replacement grant.</p>
+      <p className="muted">Each version starts with fresh sample data and runs the same requests.</p>
     </section>}
     {running && <p className="state" role="status">Running the three refund versions and checking the results…</p>}
     {error && <div className="state err" role="alert">{error} {recording &&
@@ -134,7 +132,7 @@ export default function Sandbox({ endpoint = '/api/sandbox/refund', recording }:
 
       <section className="panel sandbox-regressions">
         <h2>Regression checks</h2>
-        <p>CoreLab repeats a cancellation and refuses an invalid grant switch in a separate fresh database.</p>
+        <p>A fresh database tests an invalid grant switch and a cancellation retry.</p>
         <Checks checks={report.regressions.checks} />
         <Requests title="See the HTTP requests for these checks" requests={report.regressions.requests} />
       </section>
