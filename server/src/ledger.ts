@@ -91,6 +91,39 @@ const SCHEMA = `
       OR OLD.grant_code IS NOT NEW.grant_code OR OLD.reference IS NOT NEW.reference
       OR OLD.amount_cents IS NOT NEW.amount_cents OR OLD.decision IS NOT NULL
     BEGIN SELECT RAISE(ABORT, 'Batch snapshot and past decisions are immutable'); END;
+
+  -- One original export per charge. Retries reuse that snapshot, never another ledger posting.
+  CREATE TABLE IF NOT EXISTS finance_refund_retries (
+    batch_id TEXT PRIMARY KEY REFERENCES finance_batches(id),
+    previous_batch_id TEXT NOT NULL REFERENCES finance_batches(id),
+    charge_id TEXT NOT NULL REFERENCES finance_batch_items(charge_id),
+    note TEXT NOT NULL CHECK(length(trim(note)) BETWEEN 1 AND 160),
+    decision TEXT CHECK(decision IN ('accepted', 'rejected')),
+    reason TEXT NOT NULL DEFAULT '',
+    UNIQUE(previous_batch_id, charge_id)
+  ) STRICT;
+  CREATE VIEW IF NOT EXISTS finance_review_items AS
+    SELECT batch_id, charge_id, grant_code, reference, amount_cents, decision, reason,
+           NULL AS previous_batch_id, NULL AS note
+      FROM finance_batch_items
+    UNION ALL
+    SELECT r.batch_id, i.charge_id, i.grant_code, i.reference, i.amount_cents,
+           r.decision, r.reason, r.previous_batch_id, r.note
+      FROM finance_refund_retries r JOIN finance_batch_items i ON i.charge_id = r.charge_id;
+  CREATE TRIGGER IF NOT EXISTS finance_retry_rejected_only BEFORE INSERT ON finance_refund_retries
+    WHEN NOT EXISTS (
+      SELECT 1 FROM finance_review_items i JOIN ledger_postings p ON p.charge_id = i.charge_id
+      WHERE i.batch_id = NEW.previous_batch_id AND i.charge_id = NEW.charge_id
+        AND i.decision = 'rejected' AND p.kind = 'cancellation'
+    )
+    BEGIN SELECT RAISE(ABORT, 'Retry requires a rejected refund'); END;
+  CREATE TRIGGER IF NOT EXISTS finance_retry_frozen BEFORE UPDATE ON finance_refund_retries
+    WHEN OLD.batch_id IS NOT NEW.batch_id OR OLD.charge_id IS NOT NEW.charge_id
+      OR OLD.previous_batch_id IS NOT NEW.previous_batch_id OR OLD.note IS NOT NEW.note
+      OR OLD.decision IS NOT NULL OR NEW.decision IS NULL
+    BEGIN SELECT RAISE(ABORT, 'Retry history is immutable'); END;
+  CREATE TRIGGER IF NOT EXISTS finance_retry_no_delete BEFORE DELETE ON finance_refund_retries
+    BEGIN SELECT RAISE(ABORT, 'Retry history is immutable'); END;
 `;
 
 const now = () => new Date().toISOString();
@@ -291,6 +324,8 @@ type BatchItem = {
   amount_cents: number;
   decision: Decision | null;
   reason: string;
+  previous_batch_id: string | null;
+  note: string | null;
 };
 
 const RECEIPT_FIELDS = ['batch_id', 'charge_id', 'result', 'reason'];
@@ -303,8 +338,8 @@ function pathId(req: Request): string {
 
 function items(store: Store, batchId: string) {
   return store.db.prepare(`
-    SELECT charge_id, grant_code, reference, amount_cents, decision, reason
-      FROM finance_batch_items WHERE batch_id = ? ORDER BY reference, charge_id
+    SELECT charge_id, grant_code, reference, amount_cents, decision, reason, previous_batch_id, note
+      FROM finance_review_items WHERE batch_id = ? ORDER BY reference, charge_id
   `).all(batchId) as BatchItem[];
 }
 
@@ -446,14 +481,33 @@ export function registerFinanceRoutes(
 
   app.get('/api/finance/batches', finance((_req, res, actor) => {
     const scope = scopeFor(actor);
-    const batches = store.db.prepare('SELECT * FROM finance_batches ORDER BY created DESC, id DESC').all() as Batch[];
+    // Read the bounded history for each facility plus all pending batches. A retry may
+    // still await a receipt after 20 unrelated batches have closed.
+    const batches = store.db.prepare(`
+      WITH history AS (
+        SELECT id, facility_id, created,
+          row_number() OVER (PARTITION BY facility_id ORDER BY created DESC, id DESC) AS position
+        FROM finance_batches
+      )
+      SELECT id, facility_id, created FROM history
+      WHERE position <= 20 OR id IN (SELECT batch_id FROM finance_review_items WHERE decision IS NULL)
+      ORDER BY created DESC, id DESC
+    `).all() as Batch[];
     const result = [];
     for (const batch of batches) {
       const rows = items(store, batch.id);
-      if (!rows.every((row) => scope(store.get('charges', row.charge_id)!))) continue;
+      if (!rows.length || !rows.every((row) => scope(store.get('charges', row.charge_id)!))) continue;
       result.push({ id: batch.id, created: batch.created, facilityId: batch.facility_id, items: rows });
-      if (result.length === 20) break;
     }
+    // Select the end of each retry chain. Timestamps can tie and old rejections still need action.
+    const refundReviews = store.db.prepare(`
+      SELECT i.batch_id, i.charge_id, i.decision, i.reason, i.note
+      FROM finance_review_items i JOIN ledger_postings p ON p.charge_id = i.charge_id
+      WHERE p.kind = 'cancellation' AND NOT EXISTS (
+        SELECT 1 FROM finance_refund_retries r
+        WHERE r.previous_batch_id = i.batch_id AND r.charge_id = i.charge_id
+      ) ORDER BY p.created DESC, i.charge_id
+    `).all().filter((row) => scope(store.get('charges', String(row.charge_id))!));
     const cancellationRows = store.db.prepare(`
       SELECT source.charge_id
       FROM ledger_postings p JOIN ledger_postings source ON source.id = p.reverses_id
@@ -464,7 +518,7 @@ export function registerFinanceRoutes(
     for (const { facilityId } of eligible(scope)) {
       facilities.set(facilityId, (facilities.get(facilityId) ?? 0) + 1);
     }
-    res.json({ facilities: [...facilities].map(([id, eligibleCount]) => ({ id, eligibleCount })), batches: result, cancelled });
+    res.json({ facilities: [...facilities].map(([id, eligibleCount]) => ({ id, eligibleCount })), batches: result, cancelled, refundReviews });
   }));
 
   app.post('/api/finance/batches', finance((req, res, actor) => {
@@ -478,7 +532,7 @@ export function registerFinanceRoutes(
         SELECT b.id, b.facility_id
         FROM finance_batches b
         WHERE (? IS NULL OR b.facility_id = ?)
-          AND EXISTS (SELECT 1 FROM finance_batch_items i WHERE i.batch_id = b.id AND i.decision IS NULL)
+          AND EXISTS (SELECT 1 FROM finance_review_items i WHERE i.batch_id = b.id AND i.decision IS NULL)
         ORDER BY b.created DESC, b.id DESC
       `).all(requested ?? null, requested ?? null) as { id: string }[])
         .find((batch) => items(store, batch.id).every((row) => scope(store.get('charges', row.charge_id)!)));
@@ -499,6 +553,40 @@ export function registerFinanceRoutes(
         addItem.run(batchId, c.id, store.get('grants', c.grantId)!.code, c.reference, asCents(c.amount));
       }
       audit(store, actor.id, 'finance_batch_created', `batch:${batchId}`, `${selection.length} postings.`);
+      return batchId;
+    });
+    res.json({ id });
+  }));
+
+  app.post('/api/finance/batches/:id/retry-refund', finance((req, res, actor) => {
+    const parent = pathId(req);
+    const chargeId = req.body?.chargeId;
+    const note = typeof req.body?.note === 'string' ? req.body.note.trim() : '';
+    if (typeof chargeId !== 'string' || !note || note.length > 160) {
+      throw new GateError('invalid_submission', 'Select a refund and describe the correction in 1 to 160 characters.');
+    }
+    const id = store.tx(() => {
+      const charge = chargeFor(actor, chargeId);
+      const prior = batchRows(actor, parent).find((item) => item.charge_id === chargeId);
+      if (!prior) throw new GateError('not_found', 'Refund not found in this batch.');
+      if (prior.decision !== 'rejected' || byCharge(store, chargeId)?.kind !== 'cancellation') {
+        throw new GateError('invalid_state', 'Only a rejected refund can be resubmitted.');
+      }
+      // The prior decision is the idempotency key. Even a replay after acceptance returns the same export.
+      const existing = store.db.prepare(`
+        SELECT batch_id, note FROM finance_refund_retries WHERE previous_batch_id = ? AND charge_id = ?
+      `).get(parent, chargeId);
+      if (existing) {
+        if (existing.note !== note) throw new GateError('invalid_state', 'This rejection already has a correction. Refresh to review it.');
+        return existing.batch_id;
+      }
+      const batchId = randomUUID();
+      store.db.prepare('INSERT INTO finance_batches (id, created_by, facility_id, created) VALUES (?, ?, ?, ?)')
+        .run(batchId, actor.id, chargeScope(charge)!, now());
+      store.db.prepare(`
+        INSERT INTO finance_refund_retries (batch_id, previous_batch_id, charge_id, note) VALUES (?, ?, ?, ?)
+      `).run(batchId, parent, chargeId, note);
+      audit(store, actor.id, 'refund_resubmitted', `batch:${batchId}`, `Refund ${chargeId} from batch ${parent}. ${note}`);
       return batchId;
     });
     res.json({ id });
@@ -538,8 +626,10 @@ export function registerFinanceRoutes(
         }
         const charge = chargeFor(actor, entry.chargeId);
         if (byCharge(store, charge.id)!.kind !== 'cancellation') reconcile(store, actor, charge, entry.decision, entry.reason);
-        store.db.prepare('UPDATE finance_batch_items SET decision = ?, reason = ? WHERE charge_id = ?')
-          .run(entry.decision, entry.reason, entry.chargeId);
+        const update = row.previous_batch_id
+          ? 'UPDATE finance_refund_retries SET decision = ?, reason = ? WHERE batch_id = ? AND charge_id = ?'
+          : 'UPDATE finance_batch_items SET decision = ?, reason = ? WHERE batch_id = ? AND charge_id = ?';
+        store.db.prepare(update).run(entry.decision, entry.reason, batchId, entry.chargeId);
         applied++;
       }
       if (applied) audit(store, actor.id, 'finance_receipt_imported', `batch:${batchId}`, `${applied} new decisions.`);

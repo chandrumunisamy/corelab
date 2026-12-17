@@ -9,8 +9,30 @@
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
 }
 
-.finance-layout > .panel + .panel {
-  margin-top: 0;
+.finance-follow-up {
+  min-width: 0;
+}
+
+.refund-retry-note,
+.refund-reason {
+  border-radius: 8px;
+  padding: .75rem;
+  line-height: 1.5;
+}
+
+.refund-retry-note {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.refund-reason {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  font-size: .875rem;
+}
+
+.refund-reason strong {
+  display: block;
 }
 
 .finance-layout h2,

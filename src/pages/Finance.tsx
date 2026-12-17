@@ -12,10 +12,25 @@ type BatchItem = {
   amount_cents: number;
   decision: 'accepted' | 'rejected' | null;
   reason: string;
+  previous_batch_id: string | null;
+  note: string | null;
 };
 
 type Batch = { id: string; created: string; facilityId: string; items: BatchItem[] };
-type FinanceState = { facilities: { id: string; eligibleCount: number }[]; batches: Batch[]; cancelled: string[] };
+type RefundReview = Pick<BatchItem, 'charge_id' | 'decision' | 'reason' | 'note'> & { batch_id: string };
+type FinanceState = {
+  facilities: { id: string; eligibleCount: number }[];
+  batches: Batch[];
+  cancelled: string[];
+  refundReviews: RefundReview[];
+};
+
+function reviewStatus(review?: RefundReview) {
+  if (!review) return null;
+  if (review.decision === 'accepted') return 'Finance accepted';
+  if (review.decision === 'rejected') return 'Finance rejected';
+  return 'Awaiting finance review';
+}
 
 function download(path: string) {
   const link = document.createElement('a');
@@ -62,6 +77,12 @@ export default function Finance() {
   const chargeFacility = (id: string | null) => id ? instruments.get(id)?.facility?.id : undefined;
   const charges = data.charges.filter((charge) => !facility || chargeFacility(charge.instrumentId) === facility.id).sort((a, b) => b.created.localeCompare(a.created));
   const rejected = charges.filter((c) => c.status === 'rejected' && !cancelled.has(c.id));
+  const reviews = new Map(finance?.refundReviews.map((r) => [r.charge_id, r]));
+  const rejectedRefunds = charges.flatMap((charge) => {
+    const review = reviews.get(charge.id);
+    return review?.decision === 'rejected' ? [{ charge, review }] : [];
+  });
+  const retry = batch?.items[0];
 
   const act = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -82,6 +103,16 @@ export default function Finance() {
     setBatchId(created.id);
     setReceipt(undefined);
     download(`/api/finance/batches/${created.id}/export`);
+  });
+
+  const retryRefund = (review: RefundReview, note: string) => act(async () => {
+    const created = await api<{ id: string }>(`/api/finance/batches/${review.batch_id}/retry-refund`, {
+      chargeId: review.charge_id, note,
+    });
+    setBatchId(created.id);
+    setReceipt(undefined);
+    download(`/api/finance/batches/${created.id}/export`);
+    setOk('Refund CSV ready. Upload the result for this new batch. The grant balance is unchanged.');
   });
 
   return (
@@ -121,9 +152,18 @@ export default function Finance() {
                 <label htmlFor="finance-batch">Batch</label>
                 <SelectField id="finance-batch" value={batch.id} disabled={busy}
                   onChange={(value) => { setBatchId(value); setReceipt(undefined); }}
-                  options={batches.map((entry) => ({ value: entry.id, label: when(entry.created) + ' · ' + entry.id.slice(0, 8) }))} />
+                  options={batches.map((entry) => ({
+                    value: entry.id, label: when(entry.created) + ' · ' + entry.id.slice(0, 8),
+                    description: entry.items[0]?.previous_batch_id ? 'Refund retry' : undefined,
+                  }))} />
               </div>
-              <p className="small muted">{outstanding} of {batch.items.length} charges awaiting a decision</p>
+              {retry?.previous_batch_id && (
+                <div className="refund-retry-note small finance-ref">
+                  <strong>Refund retry</strong> for batch <span className="mono">{retry.previous_batch_id.slice(0, 8)}</span>
+                  <div>{retry.note}</div>
+                </div>
+              )}
+              <p className="small muted">{outstanding} of {batch.items.length} awaiting a decision</p>
               <details className="batch-details small"><summary>CSV and batch details</summary>
                 <p className="finance-ref">Batch ID <span className="mono">{batch.id}</span></p>
                 <p>The export lists charge IDs and amounts in cents. A review results file uses those IDs to match each decision to a charge.</p>
@@ -146,7 +186,7 @@ export default function Finance() {
                           <span className={`pill ${item.decision === 'accepted' ? 'ok' : item.decision === 'rejected' ? 'err' : 'warn'}`}>
                             {item.decision === 'accepted' ? 'Accepted' : item.decision === 'rejected' ? 'Rejected' : 'Awaiting decision'}
                           </span>
-                          {item.reason && <div className="small muted">{item.reason}</div>}
+                          {item.reason && <div className="small muted finance-ref">{item.reason}</div>}
                         </td>
                       </tr>
                     ))}
@@ -162,7 +202,8 @@ export default function Finance() {
                   const result = await api<{ imported: number; unchanged: number }>(
                     `/api/finance/batches/${batch.id}/receipt`, { csv: await receipt.text() },
                   );
-                  setOk(`${result.imported} new decisions recorded · ${result.unchanged} already recorded.`);
+                  const noun = result.imported === 1 ? 'decision' : 'decisions';
+                  setOk(`${result.imported} new ${noun} recorded · ${result.unchanged} already recorded.`);
                   setReceipt(undefined);
                   form.reset();
                 });
@@ -179,41 +220,72 @@ export default function Finance() {
           )}
         </section>
 
-        <section className="panel" aria-labelledby="rejected-heading">
-          <div className="row spread">
-            <h2 id="rejected-heading">Rejected charges</h2>
-            <span className="pill warn">{rejected.length} to review</span>
-          </div>
-          {!rejected.length && <p className="muted">No charges need a replacement grant.</p>}
-          {rejected.map((c) => {
-            const eligible = data.grants.filter((g) => g.id !== c.grantId && g.userId === c.userId
-              && g.balance >= c.amount && Date.parse(g.expires) >= Date.now()
-              && (g.facilityIds?.includes(chargeFacility(c.instrumentId) ?? '') ?? false));
-            const selected = grantSelection[c.id] ?? '';
-            return (
-              <div className="finance-rejected" key={c.id}>
-                <div className="row spread"><strong>{c.description}</strong><span className="amount">{money(c.amount)}</span></div>
-                <p className="small muted">{userName(data, c.userId)} · {c.reference}</p>
-                {eligible.length > 0 ? (
-                  <>
-                    <div className="field">
-                      <label htmlFor={`grant-${c.id}`}>Replacement grant</label>
-                      <SelectField id={`grant-${c.id}`} value={selected} disabled={busy} placeholder="Choose a grant"
-                        onChange={(value) => setGrantSelection((grants) => ({ ...grants, [c.id]: value }))}
-                        options={eligible.map((grant) => ({ value: grant.id, label: grant.code, description: money(grant.balance) + ' left' }))} />
-                    </div>
-                    <button className="btn small" type="button" disabled={busy || !selected} onClick={() => act(async () => {
-                      await api(`/api/charges/${c.id}/recharge`, { grantId: selected });
-                      setOk(`${c.reference} moved to ${data.grants.find((g) => g.id === selected)?.code ?? 'the replacement grant'}.`);
-                    })}>Move charge</button>
-                  </>
-                ) : (
-                  <p className="small muted">No other grant for this researcher is active, assigned here, and able to cover this charge.</p>
-                )}
+        <div className="finance-follow-up">
+          {rejectedRefunds.length > 0 && (
+            <section className="panel" aria-labelledby="refund-heading">
+              <div className="row spread">
+                <h2 id="refund-heading">Rejected refunds</h2>
+                <span className="pill warn">{rejectedRefunds.length} to resolve</span>
               </div>
-            );
-          })}
-        </section>
+              <p className="small muted">Resolve the issue in the external system first. A retry exports the same credit for review and leaves the grant balance unchanged.</p>
+              {rejectedRefunds.map(({ charge, review }) => (
+                <form key={review.batch_id + charge.id} className="finance-rejected" onSubmit={(e) => {
+                  e.preventDefault();
+                  void retryRefund(review, String(new FormData(e.currentTarget).get('note') ?? '').trim());
+                }}>
+                  <div className="row spread">
+                    <strong>{data.grants.find((g) => g.id === charge.grantId)?.code ?? 'Grant refund'}</strong>
+                    <span className="amount">{money(Math.abs(charge.amount))}</span>
+                  </div>
+                  <p className="small muted finance-ref">{charge.description}</p>
+                  <p className="refund-reason finance-ref"><strong>Rejection reason</strong> {review.reason}</p>
+                  {review.note && <p className="small muted finance-ref"><strong>Last correction</strong> {review.note}</p>}
+                  <div className="field">
+                    <label htmlFor={`note-${charge.id}`}>What changed?</label>
+                    <input id={`note-${charge.id}`} type="text" name="note" maxLength={160} required pattern=".*\S.*"
+                      disabled={busy} placeholder="Describe the correction" />
+                  </div>
+                  <button className="btn small" type="submit" disabled={busy}>Create retry CSV</button>
+                </form>
+              ))}
+            </section>
+          )}
+          <section className="panel" aria-labelledby="rejected-heading">
+            <div className="row spread">
+              <h2 id="rejected-heading">Rejected charges</h2>
+              <span className="pill warn">{rejected.length} to review</span>
+            </div>
+            {!rejected.length && <p className="muted">No charges need a replacement grant.</p>}
+            {rejected.map((c) => {
+              const eligible = data.grants.filter((g) => g.id !== c.grantId && g.userId === c.userId
+                && g.balance >= c.amount && Date.parse(g.expires) >= Date.now()
+                && (g.facilityIds?.includes(chargeFacility(c.instrumentId) ?? '') ?? false));
+              const selected = grantSelection[c.id] ?? '';
+              return (
+                <div className="finance-rejected" key={c.id}>
+                  <div className="row spread"><strong>{c.description}</strong><span className="amount">{money(c.amount)}</span></div>
+                  <p className="small muted">{userName(data, c.userId)} · {c.reference}</p>
+                  {eligible.length > 0 ? (
+                    <>
+                      <div className="field">
+                        <label htmlFor={`grant-${c.id}`}>Replacement grant</label>
+                        <SelectField id={`grant-${c.id}`} value={selected} disabled={busy} placeholder="Choose a grant"
+                          onChange={(value) => setGrantSelection((grants) => ({ ...grants, [c.id]: value }))}
+                          options={eligible.map((grant) => ({ value: grant.id, label: grant.code, description: money(grant.balance) + ' left' }))} />
+                      </div>
+                      <button className="btn small" type="button" disabled={busy || !selected} onClick={() => act(async () => {
+                        await api(`/api/charges/${c.id}/recharge`, { grantId: selected });
+                        setOk(`${c.reference} moved to ${data.grants.find((g) => g.id === selected)?.code ?? 'the replacement grant'}.`);
+                      })}>Move charge</button>
+                    </>
+                  ) : (
+                    <p className="small muted">No other grant for this researcher is active, assigned here, and able to cover this charge.</p>
+                  )}
+                </div>
+              );
+            })}
+          </section>
+        </div>
       </div>
 
       <section className="panel finance-history" aria-labelledby="ledger-heading">
@@ -231,7 +303,10 @@ export default function Finance() {
                     <td><strong>{postingName(c)}</strong><div>{c.description}</div><div className="small muted finance-ref">{c.reference}</div></td>
                     <td>{data.grants.find((g) => g.id === c.grantId)?.code ?? 'Restricted'}</td>
                     <td className="amount">{money(Math.abs(c.amount))}</td>
-                    <td>{cancelled.has(c.id) ? 'Refund issued' : chargeStage(c)}</td>
+                    <td>
+                      {cancelled.has(c.id) ? 'Refund issued' : chargeStage(c)}
+                      {reviews.has(c.id) && <div className="small muted">{reviewStatus(reviews.get(c.id))}</div>}
+                    </td>
                   </tr>
                 ))}
               </tbody>

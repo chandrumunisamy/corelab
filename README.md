@@ -2,6 +2,8 @@
 
 CoreLab coordinates shared research instruments. Researchers book certified instrument time or submit samples. Custodians manage access, queue order, and downtime. Finance can trace a charge from the reservation to its final grant and reconcile a CSV batch.
 
+[Try the booking sandbox](#public-demo) or [reproduce a rejected refund in the full workspace](#retrying-a-rejected-refund).
+
 ![Instrument register showing research equipment and search controls](docs/instrument-register.png)
 
 ## Public demo
@@ -20,6 +22,22 @@ npm run dev
 Open [localhost:5174](http://localhost:5174) and continue as a researcher. Pick the Helios FIB-SEM, choose an available block, and check Grants & Ledger. Switch to **Finance Office** and choose **Create and download batch (CSV)**. Select **Download results template**, fill in a result for each charge you want to review, then choose **Upload review results**. After a rejection, move the charge to an eligible grant. Switch back to the researcher and cancel the booking to see the linked refund.
 
 The demo persists in `data/registry.sqlite`. To make a fresh fixture without overwriting the existing file, run `npm run reseed -- data/new-demo.sqlite` and set `REGISTRY_DB_PATH` to that file for the next run.
+
+## Retrying a rejected refund
+
+Cancelling a booking credits the paying grant immediately. What happens if the accounting office rejects the exported credit because the accounting period has closed? The grant already has its money back. Recording another refund would credit it twice.
+
+The full workspace keeps the ledger posting separate from each export attempt. After confirming the original credit did not post externally and resolving the rejection, a finance reviewer records the correction and downloads a new CSV. Only the batch ID changes. The original receipt stays intact, and repeating the same request returns the same batch. The demo simulates accounting decisions through CSV uploads.
+
+![Finance Office showing a rejected $340 refund, the rejection reason and a correction note](docs/refund-reconciliation.png)
+
+To reproduce the example on a fresh local demo, run the following commands after `npm ci`. The browser test cancels a seeded reservation, downloads the CSV, rejects the $340 credit, resubmits it, and accepts the new batch. The server tests also check that the ledger and grant balance stay unchanged throughout the retry.
+
+~~~sh
+npx playwright install chromium
+npm run test:e2e -- e2e/flows.spec.ts -g "resolves a rejected refund"
+npx tsx --test server/test/ledger.test.ts
+~~~
 
 ## Booking and refund sandbox
 

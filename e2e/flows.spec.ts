@@ -110,7 +110,7 @@ test('finance downloads an identified CSV and committee records a decision', asy
   const receipt = { name: 'receipt.csv', mimeType: 'text/csv', buffer: Buffer.from(
     'batch_id,charge_id,result,reason\n' + [entry.batch_id, entry.charge_id, 'accepted', ''].join(',') + '\n'
   ) };
-  for (const expected of ['1 new decisions recorded', '0 new decisions recorded']) {
+  for (const expected of ['1 new decision recorded', '0 new decisions recorded']) {
     await page.getByLabel('Review results CSV').setInputFiles(receipt);
     await page.getByRole('button', { name: 'Upload review results' }).click();
     await expect(page.getByRole('status').filter({ hasText: expected })).toBeVisible();
@@ -120,4 +120,64 @@ test('finance downloads an identified CSV and committee records a decision', asy
   await page.getByRole('link', { name: 'Governance' }).click();
   await page.getByRole('button', { name: 'Approve' }).click();
   await expect(page.locator('.pill', { hasText: 'approved' }).first()).toBeVisible();
+});
+
+test('finance resolves a rejected refund with a new CSV and the same credit', async ({ page }) => {
+  const post = async (path: string, data: object) => {
+    const r = await page.request.post('/api' + path, { data });
+    expect(r.ok(), await r.text()).toBeTruthy();
+  };
+  // This confirmed demo booking belongs to the Materials facility.
+  await post('/session/switch', { userId: 'u5' });
+  await post('/bookings/bk-seed-01/cancel', {});
+  await post('/session/switch', { userId: 'u3' });
+  const header = 'batch_id,charge_id,result,reason\n';
+  const { batches } = await (await page.request.get('/api/finance/batches')).json();
+  // A different flow may have left a partially reviewed batch in the shared demo.
+  for (const batch of batches) {
+    if (batch.facilityId !== 'materials') continue;
+    const pending = batch.items.filter((i: { decision: string | null }) => i.decision === null);
+    if (pending.length) await post(`/finance/batches/${batch.id}/receipt`, {
+      csv: header + pending.map((i: { charge_id: string }) => `${batch.id},${i.charge_id},accepted,\n`).join(''),
+    });
+  }
+
+  await page.goto('/finance');
+  await page.getByRole('combobox', { name: 'Facility', exact: true }).click();
+  await page.getByRole('option', { name: /Materials and Physical Sciences/ }).click();
+  const download = async (name: string) => {
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name }).click()]);
+    const chunks: Buffer[] = [];
+    for await (const chunk of await file.createReadStream()) chunks.push(chunk);
+    return parse(Buffer.concat(chunks), { columns: true }) as {
+      batch_id: string; charge_id: string; amount_cents: string; reference: string;
+    }[];
+  };
+  const upload = async (row: { batch_id: string; charge_id: string }, result: string) => {
+    await page.getByLabel('Review results CSV').setInputFiles({
+      name: 'review.csv', mimeType: 'text/csv',
+      buffer: Buffer.from(header + `${row.batch_id},${row.charge_id},${result}\n`),
+    });
+    await page.getByRole('button', { name: 'Upload review results' }).click();
+  };
+  const original = (await download('Create and download batch (CSV)')).find((r) => r.amount_cents === '-34000');
+  expect(original).toBeDefined();
+  await upload(original!, 'rejected,Accounting period closed');
+  const queue = page.getByRole('region', { name: 'Rejected refunds' });
+  await expect(queue).toContainText('Accounting period closed');
+  await queue.getByLabel('What changed?').fill('Reopened the accounting period');
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  const [retry] = await download('Create retry CSV');
+  expect(retry.batch_id).not.toBe(original!.batch_id);
+  expect(retry).toEqual({ ...original, batch_id: retry.batch_id });
+  await expect(queue).toBeHidden();
+  await expect(page.getByText('Reopened the accounting period', { exact: true })).toBeVisible();
+  await upload(retry, 'accepted,');
+  const history = page.getByRole('region', { name: 'Charge and credit history' });
+  const refund = history.getByRole('row').filter({ hasText: retry.reference });
+  await expect(refund).toHaveCount(1);
+  await expect(refund).toContainText('Credited to grant');
+  await expect(refund).toContainText('Finance accepted');
 });

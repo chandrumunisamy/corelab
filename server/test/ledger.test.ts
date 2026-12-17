@@ -63,6 +63,125 @@ async function reserve(researcher: LedgerSession) {
 
 const receiptHeader = 'batch_id,charge_id,result,reason\n';
 
+/** Exercise the real batch/receipt routes, including any unrelated seeded charges. */
+async function exportedRefund(t: TestContext) {
+  const { db, store, session } = await fixture(t);
+  const [researcher, finance] = await Promise.all([session('u1'), session('u3')]);
+  const booking = await reserve(researcher);
+  const debit = store.all('charges').find((c) => c.reference === booking.id)!;
+  const create = async () => {
+    const batch = await finance('/finance/batches', { facilityId: 'materials' });
+    assert.equal(batch.status, 200, JSON.stringify(batch.payload));
+    return batch.payload.id as string;
+  };
+  const decide = (batch: string, charge: string, result = 'accepted', reason = '') =>
+    finance(`/finance/batches/${batch}/receipt`, { csv: receiptHeader + `${batch},${charge},${result},${reason}\n` });
+  const initial = await create();
+  const rows = parse((await finance(`/finance/batches/${initial}/export`)).payload, { columns: true }) as { charge_id: string }[];
+  for (const row of rows) assert.equal((await decide(initial, row.charge_id)).status, 200);
+  assert.equal((await researcher(`/bookings/${booking.id}/cancel`, {})).status, 200);
+  const credit = String(db.prepare("SELECT charge_id FROM ledger_postings WHERE kind='cancellation' AND activity_id=?")
+    .get(booking.id)!.charge_id);
+  const batch = await create();
+  const retry = (id: string) => `/finance/batches/${id}/retry-refund`;
+  const correction = { chargeId: credit, note: 'Reopened the accounting period' };
+  const history = async () => (await finance('/finance/batches')).payload.refundReviews;
+  return { db, store, session, researcher, finance, debit, initial, credit, batch, decide, retry, correction, history };
+}
+
+test('rejected refund can be reviewed and exported again without issuing a second credit', async (t) => {
+  const { db, store, finance, credit, batch, decide, retry, correction, history } = await exportedRefund(t);
+  const exportFile = async (id: string) => (await finance(`/finance/batches/${id}/export`)).payload as string;
+  const original = await exportFile(batch);
+  const balances = () => ({
+    grant: store.get('grants', 'g1')!.balance, charges: store.all('charges'),
+    postings: db.prepare('SELECT * FROM ledger_postings ORDER BY id').all(),
+  });
+  const before = balances();
+  assert.equal((await decide(batch, credit, 'rejected', 'Period closed')).status, 200);
+  const response = await finance(retry(batch), correction);
+  assert.equal(response.status, 200, JSON.stringify(response.payload));
+  const next = response.payload.id;
+  assert.notEqual(next, batch);
+  assert.equal(await exportFile(next), original.replace(batch, next));
+  assert.equal((await history())[0].decision, null);
+  assert.equal((await decide(batch, credit)).status, 409);
+  assert.deepEqual((await decide(batch, credit, 'rejected', 'Period closed')).payload, { imported: 0, unchanged: 1 });
+  assert.deepEqual((await decide(next, credit)).payload, { imported: 1, unchanged: 0 });
+  assert.deepEqual((await decide(next, credit)).payload, { imported: 0, unchanged: 1 });
+  assert.equal((await history())[0].decision, 'accepted');
+  assert.equal((await finance(retry(next), correction)).status, 409);
+  assert.equal((await finance(retry(batch), correction)).payload.id, next);
+  assert.equal(await exportFile(batch), original);
+  assert.deepEqual(balances(), before);
+  assertAccounting(store);
+});
+
+test('retry requires finance access, a rejected cancellation and a correction note', async (t) => {
+  const { session, store, db, researcher, finance, debit, initial, credit, batch, decide, retry, correction } = await exportedRefund(t);
+  store.put('users', { id: 'life-only', name: 'Life reviewer', department: 'Life', role: 'finance', initials: 'LR' });
+  db.prepare("INSERT INTO memberships VALUES (?, 'life', 'finance')").run('life-only');
+  const other = await session('life-only');
+  assert.equal((await finance(retry(batch), correction)).status, 409); // Pending
+  assert.equal((await finance(retry(initial), { ...correction, chargeId: debit.id })).status, 409);
+  assert.equal((await decide(batch, credit, 'rejected', 'Period closed')).status, 200);
+  assert.equal((await researcher(retry(batch), correction)).status, 403);
+  assert.equal((await other(retry(batch), correction)).status, 404);
+  assert.deepEqual((await other('/finance/batches')).payload.refundReviews, []);
+  assert.equal((await finance(retry(initial), correction)).status, 404);
+  for (const note of [null, '   ', 'x'.repeat(161)]) {
+    assert.equal((await finance(retry(batch), { ...correction, note })).status, 422);
+  }
+  assert.equal(db.prepare('SELECT count(*) n FROM finance_refund_retries').get()?.n, 0);
+});
+
+test('repeated rejection creates a single chain and duplicate actions cannot fork it', async (t) => {
+  const { db, store, finance, credit, batch, decide, retry, correction, history } = await exportedRefund(t);
+  await decide(batch, credit, 'rejected', 'Closed');
+  initializeLedger(store); // Reopening the project must retain unresolved exceptions.
+  assert.equal((await history())[0].reason, 'Closed');
+  const attempts = await Promise.all(Array.from({ length: 6 }, () => finance(retry(batch), correction)));
+  const next = attempts[0].payload.id;
+  assert(next && attempts.every((r) => r.status === 200 && r.payload.id === next));
+  assert.equal((await finance(retry(batch), { ...correction, note: 'Conflicting edit' })).status, 409);
+  assert.equal((await decide(next, credit, 'rejected', 'Missing approval')).status, 200);
+  assert.equal((await history())[0].reason, 'Missing approval');
+  const newId = (await finance(retry(next), { ...correction, note: 'Approval attached externally' })).payload.id;
+  assert(newId && newId !== next);
+  assert.equal((await finance('/finance/batches', { facilityId: 'materials' })).payload.id, newId);
+  assert.equal((await decide(newId, credit)).status, 200);
+  assert.equal((await finance('/finance/batches', { facilityId: 'materials' })).status, 409);
+  assert.deepEqual(db.prepare(`
+    SELECT batch_id, previous_batch_id, decision FROM finance_review_items
+    WHERE charge_id = ? ORDER BY CASE decision WHEN 'accepted' THEN 2 ELSE previous_batch_id IS NOT NULL END
+  `).all(credit).map((r) => [r.batch_id, r.previous_batch_id, r.decision]), [
+    [batch, null, 'rejected'], [next, batch, 'rejected'], [newId, next, 'accepted'],
+  ]);
+  assert.equal(store.all('audit').filter((a) => a.action === 'refund_resubmitted').length, 2);
+  assert.throws(() => db.prepare("UPDATE finance_refund_retries SET decision = 'accepted' WHERE batch_id = ?").run(next), /immutable/);
+  assert.throws(() => db.prepare('DELETE FROM finance_refund_retries WHERE batch_id = ?').run(next), /immutable/);
+});
+
+test('retry and receipt validation roll back cleanly, including the audit trail', async (t) => {
+  const { db, finance, credit, batch, decide, retry, correction, history } = await exportedRefund(t);
+  await decide(batch, credit, 'rejected', 'Missing approval');
+  const count = () => db.prepare(`SELECT (SELECT count(*) FROM finance_batches) AS batches,
+    (SELECT count(*) FROM finance_refund_retries) AS retries, (SELECT count(*) FROM audit) AS events`).get();
+  const before = count();
+  db.exec(`CREATE TRIGGER simulate_write_failure BEFORE INSERT ON audit
+    WHEN NEW.action = 'refund_resubmitted' BEGIN SELECT RAISE(ABORT, 'Simulated audit failure'); END`);
+  assert.equal((await finance(retry(batch), correction)).status, 500);
+  assert.deepEqual(count(), before);
+  db.exec('DROP TRIGGER simulate_write_failure');
+  const next = (await finance(retry(batch), correction)).payload.id;
+  const created = count();
+  const csv = receiptHeader + `${next},${credit},accepted,\n${next},unknown,accepted,\n`;
+  assert.equal((await finance(`/finance/batches/${next}/receipt`, { csv })).status, 422);
+  assert.equal((await history())[0].decision, null);
+  assert.deepEqual(count(), created);
+  assert.equal((await decide(next, credit)).status, 200);
+});
+
 test('batch receipts are atomic and idempotent, and cancellation reverses the current grant', async (t) => {
   const { store, db, session } = await fixture(t);
   store.put('users', { id: 'life-finance', name: 'Life reviewer', department: 'Life Sciences', role: 'finance', initials: 'LR' });
