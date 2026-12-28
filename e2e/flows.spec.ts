@@ -1,3 +1,4 @@
+import { Temporal } from '@js-temporal/polyfill';
 import { parse } from 'csv-parse/sync';
 import { test, expect, type Page } from '@playwright/test';
 
@@ -180,4 +181,60 @@ test('finance resolves a rejected refund with a new CSV and the same credit', as
   await expect(refund).toHaveCount(1);
   await expect(refund).toContainText('Credited to grant');
   await expect(refund).toContainText('Finance accepted');
+});
+
+test('cancelled equipment time goes to the next eligible researcher', async ({ page, baseURL }) => {
+  const zone = 'America/New_York';
+  const day = Temporal.Now.plainDateISO(zone).add({ days: 12 }).toString();
+  const instrument = '/instruments/i1';
+  async function viewDay(userId: string) {
+    const login = await page.request.post('/api/session/switch', {
+      data: { userId },
+      headers: { origin: baseURL! },
+    });
+    expect(login.ok()).toBeTruthy();
+    await page.goto(instrument);
+    await page.locator('#booking-day').fill(day);
+  }
+  await viewDay('u1');
+  const request = page.waitForResponse(
+    (r) => r.url().endsWith('/api/bookings') && r.request().method() === 'POST',
+  );
+  await page.getByRole('button', { name: 'Confirm & reserve block' }).click();
+  const booking = await request;
+  expect(booking.ok()).toBeTruthy();
+  const { id } = await booking.json();
+
+  await viewDay('u5');
+  await page.getByRole('button', { name: /Join and auto-book/ }).click();
+  await expect(page.getByRole('button', { name: 'Leave waitlist' })).toBeVisible();
+
+  // Use the first researcher's session to release exactly the block that was just booked.
+  const login = await page.request.post('/api/session/switch', {
+    data: { userId: 'u1' },
+    headers: { origin: baseURL! },
+  });
+  expect(login.ok()).toBeTruthy();
+  const cancel = await page.request.post('/api/bookings/' + id + '/cancel', {
+    data: {},
+    headers: { origin: baseURL! },
+  });
+  expect(cancel.ok()).toBeTruthy();
+
+  await viewDay('u5');
+  const state = await page.request.get('/api/bootstrap');
+  const { bookings } = await state.json();
+  const replacement = bookings.find(
+    (b: { start: string; userId: string; status: string; instrumentId: string }) =>
+      b.start.startsWith(day) &&
+      b.userId === 'u5' &&
+      b.status === 'booked' &&
+      b.instrumentId === 'i1',
+  );
+  expect(replacement).toBeDefined();
+  const release = await page.request.post('/api/bookings/' + replacement.id + '/cancel', {
+    data: {},
+    headers: { origin: baseURL! },
+  });
+  expect(release.ok()).toBeTruthy();
 });
