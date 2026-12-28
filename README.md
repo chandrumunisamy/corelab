@@ -1,14 +1,21 @@
-# CoreLab
+# Lab equipment booking system
 
-CoreLab coordinates shared research instruments. Researchers book certified instrument time or submit samples. Custodians manage access, queue order, and downtime. Finance can trace a charge from the reservation to its final grant and reconcile a CSV batch.
+[Open the demo](https://chandrumunisamy.github.io/corelab/) · [Booking route](server/src/app.ts) · [Waitlist](server/src/waitlist.ts) · [Concurrency test](server/test/contention.test.ts)
 
-[Try the booking sandbox](#public-demo) or [reproduce a rejected refund in the full workspace](#retrying-a-rejected-refund).
-
-![Instrument register showing research equipment and search controls](docs/instrument-register.png)
+Two researchers request the same microscope. Only one should be charged. If that person cancels, the first eligible researcher on the waitlist gets the slot.
 
 ## Public demo
 
-[Open the CoreLab refund sandbox](https://chandrumunisamy.github.io/corelab/). No sign-in or installation is required. **Run sandbox** creates a fresh run with synthetic data. **Download run evidence** saves the requests, checks, and balances shown on the page. If the live service is unavailable, **Show recorded run** opens a labeled capture with its original run ID.
+Select a recorded trial and reveal the result. Try joining the waitlist and cancelling the reservation. Repeat with the funding checkbox cleared. The public page replays 25 real two-process test runs and illustrates the waitlist in the browser. The full application runs the database operations below.
+
+## Read the code
+
+1. [BookingForm](src/pages/Instrument.tsx) requests available time blocks and lets the researcher explicitly approve the price of a waitlisted slot.
+2. [The API](server/src/app.ts) uses a SQLite write transaction to check availability, reserve the block and charge a grant together.
+3. [The waitlist](server/src/waitlist.ts) keeps entries in arrival order. A cancellation rechecks training, access, grant balance, price and downtime. It skips ineligible users and preserves the remaining queue. An unexpected write failure rolls back the whole transaction.
+4. [Waitlist tests](server/test/waitlist.test.ts) cover duplicate requests, leaving the queue, insufficient balance and a simulated database failure.
+
+To reproduce the race with fresh databases, set `CORELAB_RACE_TRIALS=25` and run `npm run test:contention`. Set `CORELAB_RECORD_RACES=1` as well to refresh the recording.
 
 ## Run the full workspace locally
 
@@ -99,4 +106,4 @@ The portfolio version focuses on a single campus and two demo facilities. It use
 
 ## Image credit
 
-[SEM specimen chamber photograph](https://commons.wikimedia.org/wiki/File:Scanning_electron_microscope_-_UFCH_JH_(2020)_04.jpg) by Tadeáš Bednarz, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Displayed here with a crop and color treatment. The photograph shows the chamber at the J. Heyrovský Institute of Physical Chemistry.
+[SEM specimen chamber photograph](https://commons.wikimedia.org/wiki/File:Scanning_electron_microscope_-_UFCH_JH_(2020)_04.jpg) by Tadeáš Bednarz, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Displayed with a crop. The photograph shows the chamber at the J. Heyrovský Institute of Physical Chemistry.

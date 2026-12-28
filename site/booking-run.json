@@ -1,0 +1,302 @@
+[
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "A",
+    "swapWorkers": false,
+    "statuses": [
+      200,
+      409
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "B",
+    "swapWorkers": false,
+    "statuses": [
+      200,
+      409
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "A",
+    "swapWorkers": true,
+    "statuses": [
+      409,
+      200
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "B",
+    "swapWorkers": true,
+    "statuses": [
+      409,
+      200
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "A",
+    "swapWorkers": false,
+    "statuses": [
+      200,
+      409
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "B",
+    "swapWorkers": false,
+    "statuses": [
+      200,
+      409
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "A",
+    "swapWorkers": true,
+    "statuses": [
+      409,
+      200
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "B",
+    "swapWorkers": true,
+    "statuses": [
+      409,
+      200
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "A",
+    "swapWorkers": false,
+    "statuses": [
+      200,
+      409
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "B",
+    "swapWorkers": false,
+    "statuses": [
+      200,
+      409
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "A",
+    "swapWorkers": true,
+    "statuses": [
+      409,
+      200
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "B",
+    "swapWorkers": true,
+    "statuses": [
+      409,
+      200
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "A",
+    "swapWorkers": false,
+    "statuses": [
+      200,
+      409
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "B",
+    "swapWorkers": false,
+    "statuses": [
+      200,
+      409
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "A",
+    "swapWorkers": true,
+    "statuses": [
+      409,
+      200
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "B",
+    "swapWorkers": true,
+    "statuses": [
+      409,
+      200
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "A",
+    "swapWorkers": false,
+    "statuses": [
+      200,
+      409
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "B",
+    "swapWorkers": false,
+    "statuses": [
+      200,
+      409
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "A",
+    "swapWorkers": true,
+    "statuses": [
+      409,
+      200
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "B",
+    "swapWorkers": true,
+    "statuses": [
+      409,
+      200
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "A",
+    "swapWorkers": false,
+    "statuses": [
+      200,
+      409
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "B",
+    "swapWorkers": false,
+    "statuses": [
+      200,
+      409
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "A",
+    "swapWorkers": true,
+    "statuses": [
+      409,
+      200
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "B",
+    "swapWorkers": true,
+    "statuses": [
+      409,
+      200
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  },
+  {
+    "start": "2026-12-31T13:00:00.000Z",
+    "firstSent": "A",
+    "swapWorkers": false,
+    "statuses": [
+      200,
+      409
+    ],
+    "bookings": 1,
+    "charges": 1,
+    "amount": 340
+  }
+]
